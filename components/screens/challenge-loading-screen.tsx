@@ -9,7 +9,7 @@ import { TuiPanel } from "@/components/tui/tui-panel";
 export function ChallengeLoadingScreen() {
   return (
     <ScreenShell
-      label="SOAL HARI INI"
+      label=""
       meta="menyiapkan soal"
       status="TERMINAL v86 xterm.js"
       statusHint="flag dicek hash di server"
@@ -42,7 +42,11 @@ export function ChallengeLoadingScreen() {
         />
       </div>
 
-      <TuiPanel title="KIRIM FLAG" className="mt-6" bodyClassName="px-[23px] py-4">
+      <TuiPanel
+        title="KIRIM FLAG"
+        className="mt-6"
+        bodyClassName="px-[23px] py-4"
+      >
         <div className="h-11 rounded-tui border border-line bg-well" />
       </TuiPanel>
     </ScreenShell>

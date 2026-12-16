@@ -87,18 +87,12 @@ function Preferences() {
                 <StepMarker done={Boolean(category)} />
                 <span>2. Kategori</span>
               </p>
-              <p className="pl-6 text-muted">CTF aktif</p>
-              <p className="pl-6 text-dim">Web Exploit</p>
-              <p className="pl-6 text-dim">segera hadir</p>
             </div>
 
             <div className="flex flex-col">
               <p className="flex gap-2">
                 <StepMarker done={Boolean(minutes)} />
                 <span>3. Waktu belajar</span>
-              </p>
-              <p className="whitespace-pre pl-6 text-muted">
-                {STUDY_MINUTES.join("  ")} menit
               </p>
             </div>
           </div>

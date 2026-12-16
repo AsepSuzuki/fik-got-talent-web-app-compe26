@@ -26,7 +26,7 @@ export function ChallengeListScreen() {
           );
         return (
           <ScreenShell
-            label="SOAL HARI INI"
+            label=""
             meta="CTF · terminal Linux"
             status="NORMAL soal harian"
             statusHint="[Enter] buka soal  [Tab] pindah kartu"
