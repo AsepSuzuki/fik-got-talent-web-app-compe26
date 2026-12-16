@@ -20,7 +20,7 @@ Decisions made after v0.2 was written. These override anything in the PDF.
 | D1 | **LLM provider = NVIDIA NIM** (OpenAI-compatible endpoint), model ID pinned in an env var | Resolves open question #1. Key lives only in Edge Function secrets. Zod fallback (FR-09) is mandatory, not optional. |
 | D2 | **Terminal is client-side only** (v86 in browser). No server-hosted terminal, ever, including as a fallback | Removes the "friend's server" plan B from the PDF. v86 is now the single point of failure; hour-1 smoke test is the gate. |
 | D3 | **v0.2 is canonical**; the older 15 Dec PDF is discarded | — |
-| D4 | No ORM. supabase-js + SQL migrations (see ADR-1 in `ARCHITECTURE.md`) | — |
+| D4 | No ORM. supabase-js + SQL migrations (see ADR-1 in `architecture.md`) | — |
 
 ---
 
@@ -121,8 +121,8 @@ Priority: **P0** = required (this is the Plan B scope), **P1** = important, **P2
 
 ## 8. Architecture and data model
 
-Summaries live in [`ARCHITECTURE.md`](./ARCHITECTURE.md) and
-[`DATA_MODEL.md`](./DATA_MODEL.md). Stack: Next.js (App Router, TypeScript, Tailwind),
+Summaries live in [`architecture.md`](./architecture.md) and
+[`data_model.md`](./data_model.md). Stack: Next.js (App Router, TypeScript, Tailwind),
 xterm.js + v86, Supabase (Auth, Postgres + RLS, Edge Functions, Storage), NVIDIA NIM,
 Vercel.
 
@@ -148,7 +148,7 @@ Estimates: beginner 2.5, intermediate 5, experienced 7 (must be validated by rea
 
 Category selects the builder pool. For CTF all four rotate, never repeating the same
 type twice in a row. Exact file layout, flag format, and hint ladders:
-[`CHALLENGE_SPEC.md`](./CHALLENGE_SPEC.md).
+[`challenge_spec.md`](./challenge_spec.md).
 
 ## 10. Key design decisions
 

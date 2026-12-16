@@ -1,6 +1,6 @@
 # Architecture
 
-Stack, boundaries, and the parts that are still guesses. Read `PRD.md` first.
+Stack, boundaries, and the parts that are still guesses. Read `prd.md` first.
 
 ## 1. Constraints that shape everything
 

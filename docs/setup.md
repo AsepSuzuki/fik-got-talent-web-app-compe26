@@ -1,4 +1,19 @@
-# Cyberlearn Supabase setup
+# Cyberlearn setup
+
+## Local practice
+
+Use Bun 1.4.5 from the repository root. Leave both Supabase variables unset.
+
+```sh
+bun install
+bun --bun run dev
+```
+
+Open [the practice ZIP](http://localhost:3000/soal/1). If Turbopack cannot bind its worker port, run `bun --bun run dev --webpack`. Follow the [solve walkthrough](challenge_spec.md#solve-and-reset) and confirm reset restores the files.
+
+Keep `libv86.js`, `v86.wasm`, `seabios.bin`, `vgabios.bin`, `student.gz` and `LICENSE` together in `public/v86/`. The local fixture needs `public/challenges/1/README.txt` and `soal.zip`. For a blank terminal, check the browser network panel for missing assets and run `bun scripts/check.mjs` to isolate snapshot or fixture failures. See [rebuild instructions](challenge_spec.md#rebuild-and-verify).
+
+## Account mode
 
 The app supports one nested ZIP per account per Jakarta day. Difficulty and study
 time are saved for the future planner. The current archive has two layers for
@@ -42,8 +57,8 @@ Enable email/password sign-in. Set the Auth site URL to the app origin and
 allow the confirmation redirect to `/soal` on each app origin, including
 `http://localhost:3000/soal` for local development.
 
-Copy the two names from `.env.example` to `.env.local` and set them to the
-project URL and publishable key. Restart Next.js or rebuild after changing
+In `.env.local`, set `NEXT_PUBLIC_SUPABASE_URL` to the project URL and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key. Restart Next.js or rebuild after changing
 these public variables.
 
 ```sh

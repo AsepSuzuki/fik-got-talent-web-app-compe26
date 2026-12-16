@@ -70,7 +70,7 @@ create table public.user_challenges (
                 ('nested_zip','encoded_log','binary_strings','osint_doc')),
   difficulty  text not null check (difficulty in
                 ('beginner','intermediate','experienced')),
-  plan        jsonb not null,                   -- builder parameters, see CHALLENGE_SPEC.md
+  plan        jsonb not null,                   -- builder parameters, see challenge_spec.md
   flavor      jsonb not null,                   -- {title, story, hints[3], source:'ai'|'fallback'}
   status      text not null default 'pending' check (status in ('pending','solved')),
   solved_at   timestamptz,
@@ -202,7 +202,7 @@ flag_hash = hex(hmac_sha256(pepper, normalize(flag)))
 "correct by accident" starts happening.
 
 **Residual risk:** the payload still travels to the browser, so a determined user can read
-the flag in devtools. Accepted (see `ARCHITECTURE.md` §7). The hash check protects scoring,
+the flag in devtools. Accepted (see `architecture.md` §7). The hash check protects scoring,
 not secrecy.
 
 ## 6. Idempotency and concurrency
@@ -254,7 +254,7 @@ create index hints_by_user_day    on public.hint_logs (user_id, created_at desc)
 
 ## 10. Open questions
 
-1. **Flag format** (`flag{...}` vs `CTF{...}` vs lowercase) — blocks `CHALLENGE_SPEC.md`.
+1. Flag format settled as `FLAG{...}`. See [challenge spec](challenge_spec.md).
 2. Whether to keep a `hints_used` counter on `user_challenges` or derive it from
    `hint_logs` (derive; one less column to keep in sync).
 3. Whether `attempts.submitted` should store the raw guess or a hash. Raw is simpler and

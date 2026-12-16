@@ -440,7 +440,7 @@ Fonts: `next/font/google` → `Gabarito` (`display: "swap"`, weights 400/700) an
 
 ## 14. What this automatically answers
 
-| Question from `PRD.md` / `DATA_MODEL.md` | Answer from the design |
+| Question from `prd.md` / `data_model.md` | Answer from the design |
 |---|---|
 | Flag format (was open) | `FLAG{...}`, uppercase, 5 chars + braces minimum shown |
 | Guest prompt / host name | `pemula@cyberlearn` |
