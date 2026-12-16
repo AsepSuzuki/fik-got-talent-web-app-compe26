@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import practice from "@/lib/practice-hashes.json";
+import practice from "./practice-hashes.json";
 const hashes: Record<string, string> = {
   ...practice,
   "1": "28e69ef5a8c6eae379a79a7220532ec9b61915a9e080799c264a806321668286",

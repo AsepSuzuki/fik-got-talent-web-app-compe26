@@ -67,7 +67,7 @@ time budget; an explanation when wrong, not just "salah"; no VM or tool installs
    (b) category — CTF (web exploit shown disabled), (c) daily study time — 5 / 10 / 15 min.
 3. On the **first visit each day**, the system plans a challenge set from the profile:
    level → difficulty, study time → count (max 5), category → challenge types.
-   AI writes only story and hints.
+   NVIDIA writes fictional settings and prose. Hints are handwritten.
 4. User opens a challenge. A Linux terminal appears in the page with that challenge's
    files and tools.
 5. User hunts the flag with commands like `ls`, `unzip`, `strings`, `base64 -d`, then submits.
@@ -86,10 +86,10 @@ Priority: **P0** = required (this is the Plan B scope), **P1** = important, **P2
 |---|---|
 | FR-01 | **Auth**: register and login via Supabase Auth. Email required; Google/GitHub optional. |
 | FR-02 | **Onboarding**: level, category (CTF active, web exploit disabled), minutes per day (5/10/15). Stored on the user profile. |
-| FR-03 | **Challenge planner**: code derives the plan from onboarding data. Count = minutes ÷ estimated minutes per challenge, clamped 1–5 (see §9). One AI call writes story, names, and hints for **all** of the day's challenges. |
+| FR-03 | **Challenge planner**: code derives the plan from onboarding data. Count = minutes ÷ estimated minutes per challenge, clamped 1–5 (see §9). One AI call writes story, names, and decoy descriptions for **all** of the day's challenges. |
 | FR-04 | **Browser terminal**: Linux x86 in the client via v86 + xterm.js on a minimal Buildroot image. Every challenge starts from a clean snapshot, challenge files written into the VM, no `sudo`, no root. |
 | FR-05 | **Flag validation**: server compares a hash. **AI is never involved.** |
-| FR-06 | **AI helper**: explains why an answer is wrong, graduated hints, never leaks the flag. |
+| FR-06 | **Future AI helper (separate provider, currently mocked)**: explains why an answer is wrong, graduated hints, never leaks the flag. |
 | FR-10 | **Daily set**: generated on the user's first open of that day (Asia/Jakarta) and persisted. No cron job; never regenerated once created. |
 
 ### P1 — important
@@ -156,7 +156,7 @@ type twice in a row. Exact file layout, flag format, and hint ladders:
    leakage; the helper simply isn't given the flag, and answer checking is code.
 2. **Code builds the challenge, AI writes the prose.** The plan and files come from four
    TypeScript builders, so every challenge is solvable by construction. One AI call
-   writes title, story, names, decoy text, and three hints for all of the day's
+   writes title, story, names and decoy text for all of the day's
    challenges; validated with Zod, canned copy on failure.
 3. **v86, not CheerpX/WebVM.** v86 is BSD-2-Clause; the WebVM fork's README says
    organizational use, academic included, needs a CheerpX license (verify at source).

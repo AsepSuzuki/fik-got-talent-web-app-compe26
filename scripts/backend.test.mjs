@@ -36,6 +36,9 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
         "supabase/migrations/20261216000100_cyberlearn.sql",
       ).text(),
     );
+    await db.exec(
+      await Bun.file("supabase/migrations/20261217000100_daily.sql").text(),
+    );
     await db.exec(`insert into auth.users values ('${b}','{}');
       set role authenticated; set request.jwt.claim.sub='${a}';`);
     expect(await rows("select id from profiles")).toEqual([{ id: a }]);
@@ -54,7 +57,16 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
     );
     const [challenge] = await rows(issue);
     expect(await rows(issue.replace("first", "other"))).toEqual([challenge]);
-    const submit = `select record_zip_attempt('${a}','${challenge.id}',true)`;
+    const owner = crypto.randomUUID();
+    const claim = async (token) =>
+      (await rows(`select daily_set('${a}','${token}') as state`))[0].state;
+    expect((await claim(owner)).fresh).toBe(true);
+    expect((await claim(crypto.randomUUID())).waiting).toBe(true);
+    await rows(
+      `select daily_set('${a}','${owner}','[{"idx":1,"type":"osint_doc","plan":{},"flavor":{},"seed":"abcd","hash":"test"}]')`,
+    );
+    expect((await claim(crypto.randomUUID())).rows).toHaveLength(2);
+    const submit = `select record_attempt('${a}','${challenge.id}',true)`;
     await expect(rows(submit.replace(a, b))).rejects.toThrow();
     await rows(submit.replace("true", "false"));
     await rows(submit);
@@ -66,7 +78,7 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
     expect(await rows("select * from attempts")).toHaveLength(2);
     expect(
       await rows(
-        "select status from user_challenges where for_date=(now() at time zone 'Asia/Jakarta')::date",
+        "select status from user_challenges where idx=0 and for_date=(now() at time zone 'Asia/Jakarta')::date",
       ),
     ).toEqual([{ status: "solved" }]);
     await db.exec(`set request.jwt.claim.sub='${b}'`);

@@ -7,7 +7,7 @@ const flags = {
   4: "FLAG{lentera_koral_1930}",
 };
 function write(id: keyof typeof flags, name: string, data: string | Buffer) {
-  const dir = "public/challenges/" + id;
+  const dir = "scripts/fixtures/challenges/" + id;
   mkdirSync(dir, { recursive: true });
   writeFileSync(dir + "/" + name, data);
 }
@@ -130,6 +130,6 @@ const hashes = Object.fromEntries(
   ]),
 );
 writeFileSync(
-  "lib/practice-hashes.json",
+  "scripts/fixtures/practice-hashes.json",
   JSON.stringify(hashes, null, 2) + "\n",
 );

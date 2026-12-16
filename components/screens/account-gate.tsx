@@ -1,28 +1,22 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import {
-  connected,
-  dailyZip,
-  profile,
-  supabase,
-  type DailyZip,
-} from "@/lib/supabase";
+import { connected, dailySet, profile, supabase } from "@/lib/supabase";
+import type { Challenge } from "@/lib/challenges";
 import { TuiButton } from "@/components/tui/tui-button";
 
 export function AccountGate({
   children,
   onboarding = false,
-  practice = false,
 }: {
-  children: (zip?: DailyZip, userId?: string) => ReactNode;
+  children: (items: Challenge[]) => ReactNode;
   onboarding?: boolean;
-  practice?: boolean;
 }) {
   const [state, setState] = useState<"loading" | "error" | "ready">("loading");
-  const [userId, setUserId] = useState<string>();
-  const [zip, setZip] = useState<DailyZip>();
+  const [items, setItems] = useState<Challenge[]>([]);
+  const [loading, setLoading] = useState("Memuat akun…");
   useEffect(() => {
     if (!connected) return;
+    const controller = new AbortController();
     let live = true;
     async function load() {
       const user = await profile();
@@ -30,11 +24,12 @@ export function AccountGate({
       if (!user) return window.location.replace("/login");
       if (!onboarding && !user.onboarded_at)
         return window.location.replace("/onboarding");
-      setUserId(user.id);
-      if (!onboarding && !practice) {
-        const item = await dailyZip();
+
+      if (!onboarding) {
+        setLoading("Menyiapkan tantangan hari ini…");
+        const item = await dailySet(controller.signal);
         if (!live) return;
-        setZip(item);
+        setItems(item);
       }
       setState("ready");
     }
@@ -52,15 +47,17 @@ export function AccountGate({
     });
     return () => {
       live = false;
+      controller.abort();
       data.subscription.unsubscribe();
     };
-  }, [onboarding, practice]);
-  if (!connected) return children();
-  if (state === "ready") return children(practice ? undefined : zip, userId);
+  }, [onboarding]);
+  if (!connected)
+    return <p className="p-12">Konfigurasi Supabase diperlukan.</p>;
+  if (state === "ready") return children(items);
   return (
     <main className="p-12 font-mono text-ink" role="status">
       {state === "loading" ? (
-        "Memuat akun…"
+        loading
       ) : (
         <>
           <p className="mb-4">

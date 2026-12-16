@@ -1,5 +1,5 @@
 "use client";
-import { supabase, type DailyZip } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { AccountGate } from "./account-gate";
 
 import { useState } from "react";
@@ -8,37 +8,49 @@ import { LinuxTerminal } from "@/components/tui/linux-terminal";
 import { TuiButton } from "@/components/tui/tui-button";
 import { TuiInput } from "@/components/tui/tui-input";
 import { TuiPanel } from "@/components/tui/tui-panel";
-import {
-  BASE_COMMANDS,
-  CHALLENGES,
-  progressKey,
-  type Challenge,
-} from "@/lib/mock";
 
-export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
+import {
+  commands,
+  mockHelper,
+  labels,
+  levels,
+  type Challenge,
+} from "@/lib/challenges";
+export function ChallengeDetailScreen({ id }: { id: string }) {
   return (
-    <AccountGate key={challenge.id} practice={challenge.id !== "1"}>
-      {(zip, userId) => (
-        <Detail userId={userId} zip={zip} challenge={challenge} />
-      )}
+    <AccountGate>
+      {(items) => {
+        const challenge = items.find((x) => x.id === id);
+        return challenge ? (
+          <Detail challenge={challenge} items={items} />
+        ) : (
+          <div className="p-12">
+            Soal tidak tersedia hari ini.{" "}
+            <TuiButton href="/soal">Kembali ke daftar</TuiButton>
+          </div>
+        );
+      }}
     </AccountGate>
   );
 }
 function Detail({
   challenge,
-  zip,
-  userId,
+  items,
 }: {
   challenge: Challenge;
-  zip?: DailyZip;
-  userId?: string;
+  items: Challenge[];
 }) {
+  const [hint, setHint] = useState(-1);
+  const hints = mockHelper.hints(challenge.type);
+  const next = items.find(
+    (x) => x.id !== challenge.id && x.status === "pending",
+  );
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [flag, setFlag] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const number = challenge.index.replace(/^0+/, "");
+  const number = challenge.idx + 1;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,34 +65,16 @@ function Detail({
     if (busy) return;
     setBusy(true);
     try {
-      let correct;
-      if (zip) {
-        const { data, error } = await supabase().functions.invoke(
-          "submit-flag",
-          { body: { challenge_id: zip.id, answer: flag } },
-        );
-        if (error) throw error;
-        correct = data.correct;
-      } else {
-        const response = await fetch(`/api/challenges/${challenge.id}/submit`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ answer: flag }),
-        });
-        if (!response.ok) throw Error();
-        correct = (await response.json()).correct;
-      }
-      if (!correct) {
+      const { data, error } = await supabase().functions.invoke("submit-flag", {
+        body: { challenge_id: challenge.id, answer: flag },
+      });
+      if (error) throw error;
+      if (!data.correct) {
+        setHint((n) => Math.max(n, 0));
         setError("Flag belum tepat. Coba lagi.");
         return;
       }
       setDone(true);
-      if (zip) return;
-      try {
-        localStorage.setItem(progressKey(challenge.id, userId), "solved");
-      } catch {
-        setError("Progres tidak dapat disimpan.");
-      }
     } catch {
       setError("Gagal memeriksa flag. Coba lagi.");
     } finally {
@@ -90,8 +84,8 @@ function Detail({
 
   return (
     <ScreenShell
-      label={`SOAL ${number} DARI ${CHALLENGES.length}`}
-      meta={challenge.headerMeta}
+      label={`SOAL ${number} DARI ${items.length}`}
+      meta={labels[challenge.type] + " · " + levels[challenge.difficulty]}
       status="TERMINAL v86 xterm.js"
       statusHint="flag dicek hash di server"
     >
@@ -104,10 +98,10 @@ function Detail({
             bodyClassName="overflow-y-auto tui-scroll"
           >
             <h1 className="font-mono text-[16px] font-bold leading-[24px] text-ink">
-              {zip?.title ?? challenge.title}
+              {challenge.title}
             </h1>
             <p className="mt-4 font-mono text-[14px] leading-[24px] text-muted">
-              {zip?.story ?? challenge.story}
+              {challenge.story}
             </p>
           </TuiPanel>
 
@@ -117,19 +111,21 @@ function Detail({
             bodyClassName="px-[23px] py-[19px]"
           >
             <dl className="grid grid-cols-[94px_minmax(0,1fr)] gap-x-4 font-mono text-[13px] leading-[22px] text-success">
-              {(challenge.commands ?? BASE_COMMANDS).map(
-                ([command, description]) => (
-                  <div key={command} className="contents">
-                    <dt className="whitespace-pre">{command}</dt>
-                    <dd>{description}</dd>
-                  </div>
-                ),
-              )}
+              {[
+                ["ls", "lihat berkas"],
+                ["cat file", "baca dokumen"],
+                ...commands[challenge.type],
+              ].map(([command, description]) => (
+                <div key={command} className="contents">
+                  <dt className="whitespace-pre">{command}</dt>
+                  <dd>{description}</dd>
+                </div>
+              ))}
             </dl>
           </TuiPanel>
         </div>
 
-        <LinuxTerminal challenge={challenge} archive={zip?.files[0].content} />
+        <LinuxTerminal challenge={challenge} />
       </div>
 
       <TuiPanel
@@ -146,10 +142,8 @@ function Detail({
               ✓ Flag benar! Kamu berhasil menyelesaikan soal {number}. {error}
             </p>
             <TuiButton href="/soal">Kembali ke Daftar</TuiButton>
-            {CHALLENGES[Number(number)] && (
-              <TuiButton href={"/soal/" + CHALLENGES[Number(number)].id}>
-                Soal berikutnya
-              </TuiButton>
+            {next && (
+              <TuiButton href={"/soal/" + next.id}>Soal berikutnya</TuiButton>
             )}
             <TuiButton onClick={() => window.location.reload()}>
               Ulangi Soal
@@ -179,6 +173,21 @@ function Detail({
               {busy ? "Memeriksa…" : "Kirim flag"}
             </TuiButton>
           </form>
+        )}
+        {!done && hint >= 0 && (
+          <div className="mt-4 text-muted" aria-live="polite">
+            {hints.slice(0, hint).map((h) => (
+              <p key={h}>{h}</p>
+            ))}
+            {hint < 3 && (
+              <TuiButton
+                variant="secondary"
+                onClick={() => setHint((n) => n + 1)}
+              >
+                Petunjuk latihan {hint + 1}/3
+              </TuiButton>
+            )}
+          </div>
         )}
       </TuiPanel>
     </ScreenShell>

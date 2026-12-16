@@ -70,7 +70,7 @@ function Preferences() {
       status="INSERT onboarding"
       statusHint="[Enter] lanjut  [Tab] pindah pilihan"
     >
-      <ScreenHeading subtitle="Pilih level, kategori, dan waktu belajar. Tersedia satu soal harian dan tiga latihan bebas.">
+      <ScreenHeading subtitle="Pilih level, kategori, dan waktu belajar. Jumlah soal harian mengikuti level dan waktu belajarmu.">
         Halo, kita mulai dari mana?
       </ScreenHeading>
 

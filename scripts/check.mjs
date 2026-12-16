@@ -2,9 +2,9 @@ import { V86 } from "v86";
 import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { POST } from "../app/api/challenges/[id]/submit/route.ts";
+import { POST } from "./fixtures/validate.ts";
 
-import { CHALLENGES } from "../lib/mock.ts";
+import { CHALLENGES } from "./fixtures/catalog.ts";
 const solutions = {
   1: "unzip soal.zip && unzip lapis-1/arsip.zip && cat lapis-2/jawaban.txt",
   2: "base64 -d 01.log; base64 -d 02.log | xxd -r -p; xxd -r -p 03.log | base64 -d | base64 -d",
@@ -41,7 +41,7 @@ for (const { id, files } of CHALLENGES) {
   for (const name of files)
     await vm.create_file(
       "/" + name,
-      readFileSync("public/challenges/" + id + "/" + name),
+      readFileSync("scripts/fixtures/challenges/" + id + "/" + name),
     );
   await vm.run();
   vm.serial0_send(

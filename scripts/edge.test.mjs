@@ -1,6 +1,8 @@
 // Run the Deno entrypoints with the real Supabase JS client and a local HTTP stub.
 import { expect, test, mock } from "bun:test";
 import * as supabase from "@supabase/supabase-js";
+import * as zod from "zod";
+mock.module("npm:zod@4.6.7", () => zod);
 import * as zip from "fflate";
 mock.module("npm:@supabase/supabase-js@2.120.1", () => supabase);
 mock.module("npm:fflate@0.8.4", () => zip);
@@ -28,13 +30,22 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
       return req.headers.get("authorization") === "Bearer valid"
         ? Response.json({ id: user })
         : Response.json({ message: "denied" }, { status: 401 });
-    if (pathname === "/rest/v1/rpc/issue_zip") {
-      issued ??= await req.json();
+    if (pathname === "/rest/v1/rpc/daily_set") {
+      const payload = await req.json();
+      if (payload.p_items)
+        issued = {
+          ...payload.p_items[0],
+          p_user: payload.p_user,
+          id,
+          status: "pending",
+        };
       return Response.json({
-        id,
-        seed: issued.p_seed,
-        flavor: issued.p_flavor,
-        status: "pending",
+        ready: !!issued,
+        day: "2026-12-17",
+        level: "beginner",
+        minutes: 5,
+        history: [],
+        rows: issued ? [issued] : [],
       });
     }
     if (pathname === "/rest/v1/user_challenges") {
@@ -42,10 +53,10 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
         searchParams.get("user_id") === "eq." + user &&
         searchParams.get("id") === "eq." + id;
       return Response.json(
-        owned ? [{ challenge_secrets: { flag_hash: issued.p_hash } }] : [],
+        owned ? [{ challenge_secrets: { flag_hash: issued.hash } }] : [],
       );
     }
-    if (pathname === "/rest/v1/rpc/record_zip_attempt") {
+    if (pathname === "/rest/v1/rpc/record_attempt") {
       recorded = await req.json();
       return Response.json(
         recorded.p_correct ? new Date().toISOString() : null,
@@ -73,9 +84,8 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
     expect(item.flag_hash).toBeUndefined();
     expect((await (await invoke()).json()).challenges[0]).toEqual(item);
     const outer = zip.unzipSync(Uint8Array.fromBase64(item.files[0].content));
-    const inner = zip.unzipSync(outer["lapis-1/arsip.zip"]);
     const answer = zip
-      .strFromU8(inner["lapis-2/jawaban.txt"])
+      .strFromU8(outer["lapis-1/jawaban.txt"])
       .trim()
       .split("\n")
       .at(-1);
@@ -100,5 +110,76 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
   } finally {
     globalThis.fetch = original;
     delete globalThis.Deno;
+  }
+});
+
+test("planner honors all time budgets, rotates and keeps seeds out of prompts", async () => {
+  const { planDay, createItems, materialize } =
+    await import("../supabase/functions/_shared/daily.mjs");
+  const base = {
+    day: "2026-12-17",
+    fresh: true,
+    rows: [],
+    history: [],
+    minutes: 5,
+    level: "beginner",
+  };
+  for (const [level, counts] of Object.entries({
+    beginner: [2, 4, 5],
+    intermediate: [1, 2, 3],
+    experienced: [1, 1, 2],
+  })) {
+    counts.forEach((count, i) => {
+      const tasks = planDay({ ...base, level, minutes: (i + 1) * 5 });
+      expect(tasks).toHaveLength(count);
+      expect(tasks.every((t, j) => t.type !== tasks[j - 1]?.type)).toBe(true);
+    });
+  }
+  const original = globalThis.fetch;
+  let calls = 0,
+    prompt;
+  try {
+    globalThis.fetch = async (_, req) => {
+      calls++;
+      prompt = req.body;
+      const item = {
+        idx: 0,
+        title: "Langit Jingga",
+        theme: "Astronomi",
+        organization: "Langit Merah",
+        character: "Ayu",
+        location: "Kota Sinar",
+        label: "bintang",
+        story: "Ayu ingin menemukan catatan pengamatan bulan lalu.",
+        decoy: "Laporan cuaca",
+      };
+      return Response.json({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({ challenges: [item, { idx: 1 }] }),
+            },
+          },
+        ],
+      });
+    };
+    const { items } = await createItems(base, "private-pepper", () => "test");
+    expect(calls).toBe(1);
+    expect(items.map((i) => i.flavor.source)).toEqual(["ai", "fallback"]);
+    for (const item of items) {
+      expect(prompt).not.toContain(item.seed);
+      expect(prompt).not.toContain("private-pepper");
+      expect(materialize(item, "private-pepper")).toEqual(
+        materialize(item, "private-pepper"),
+      );
+    }
+    const next = await createItems(
+      { ...base, history: [items[0].flavor] },
+      "private-pepper",
+      () => "test",
+    );
+    expect(next.items[0].flavor.source).toBe("fallback");
+  } finally {
+    globalThis.fetch = original;
   }
 });
