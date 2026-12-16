@@ -1,0 +1,8 @@
+project_id = "cyberlearn"
+
+# The handlers verify the bearer token with Auth before accessing service_role.
+[functions.generate-challenges]
+verify_jwt = false
+
+[functions.submit-flag]
+verify_jwt = false

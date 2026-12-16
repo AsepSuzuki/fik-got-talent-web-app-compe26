@@ -1,4 +1,6 @@
 "use client";
+import { supabase, type DailyZip } from "@/lib/supabase";
+import { AccountGate } from "./account-gate";
 
 import { useState } from "react";
 import { ScreenShell } from "@/components/tui/screen-shell";
@@ -9,6 +11,13 @@ import { TuiPanel } from "@/components/tui/tui-panel";
 import { BASE_COMMANDS, type Challenge } from "@/lib/mock";
 
 export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
+  return (
+    <AccountGate>
+      {(zip) => <Detail zip={zip} challenge={challenge} />}
+    </AccountGate>
+  );
+}
+function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [flag, setFlag] = useState("");
@@ -19,6 +28,7 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (flag.length > 256) return setError("Flag maksimal 256 karakter.");
     if (!flag.trim()) {
       setError("isi flag dulu, formatnya FLAG{...}");
       return;
@@ -28,17 +38,29 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
     if (busy) return;
     setBusy(true);
     try {
-      const response = await fetch("/api/challenges/1/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ answer: flag }),
-      });
-      if (!response.ok) throw Error();
-      if (!(await response.json()).correct) {
+      let correct;
+      if (zip) {
+        const { data, error } = await supabase().functions.invoke(
+          "submit-flag",
+          { body: { challenge_id: zip.id, answer: flag } },
+        );
+        if (error) throw error;
+        correct = data.correct;
+      } else {
+        const response = await fetch("/api/challenges/1/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ answer: flag }),
+        });
+        if (!response.ok) throw Error();
+        correct = (await response.json()).correct;
+      }
+      if (!correct) {
         setError("Flag belum tepat. Coba lagi.");
         return;
       }
       setDone(true);
+      if (zip) return;
       try {
         localStorage.setItem("cyberlearn:zip:v1", "solved");
       } catch {
@@ -67,10 +89,10 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
             bodyClassName="overflow-y-auto tui-scroll"
           >
             <h1 className="font-mono text-[16px] font-bold leading-[24px] text-ink">
-              {challenge.title}
+              {zip?.title ?? challenge.title}
             </h1>
             <p className="mt-4 font-mono text-[14px] leading-[24px] text-muted">
-              {challenge.story}
+              {zip?.story ?? challenge.story}
             </p>
           </TuiPanel>
 
@@ -90,7 +112,7 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
           </TuiPanel>
         </div>
 
-        <LinuxTerminal />
+        <LinuxTerminal archive={zip?.files[0].content} />
       </div>
 
       <TuiPanel

@@ -1,0 +1,85 @@
+import { test, expect } from "bun:test";
+import { PGlite } from "@electric-sql/pglite";
+import * as zip from "fflate";
+import {
+  archive,
+  digest,
+  flagFor,
+  matches,
+} from "../supabase/functions/_shared/zip.mjs";
+
+test("personalized archive and case-sensitive validation", () => {
+  const pepper = "testing";
+  const flag = flagFor(pepper, "a");
+  const hash = digest(pepper, flag);
+  const outer = zip.unzipSync(archive(flag, zip));
+  const inner = zip.unzipSync(outer["lapis-1/arsip.zip"]);
+  expect(zip.strFromU8(inner["lapis-2/jawaban.txt"])).toContain(flag);
+  expect(matches(pepper, " " + flag + " ", hash)).toBe(true);
+  expect(matches(pepper, flag.toLowerCase(), hash)).toBe(false);
+  expect(matches(pepper, flagFor(pepper, "b"), hash)).toBe(false);
+});
+
+test("migration, ownership, daily issuance and exactly-once solve", async () => {
+  const db = new PGlite();
+  const a = crypto.randomUUID(),
+    b = crypto.randomUUID();
+  const rows = async (sql) => (await db.query(sql)).rows;
+  try {
+    await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+      create schema auth;
+      create table auth.users(id uuid primary key,raw_user_meta_data jsonb);
+      create function auth.uid() returns uuid language sql as $$select current_setting('request.jwt.claim.sub')::uuid$$;
+      insert into auth.users values ('${a}','{}');`);
+    await db.exec(
+      await Bun.file(
+        "supabase/migrations/20261216000100_cyberlearn.sql",
+      ).text(),
+    );
+    await db.exec(`insert into auth.users values ('${b}','{}');
+      set role authenticated; set request.jwt.claim.sub='${a}';`);
+    expect(await rows("select id from profiles")).toEqual([{ id: a }]);
+    await db.exec(
+      "update profiles set difficulty='beginner',minutes_per_day=5,onboarded_at=now()",
+    );
+    const issue = `select * from issue_zip('${a}','first','hash','{}')`;
+    await expect(rows(issue)).rejects.toThrow();
+    await expect(rows("select * from challenge_secrets")).rejects.toThrow();
+    await expect(
+      rows("update user_challenges set status='solved'"),
+    ).rejects.toThrow();
+    await db.exec("set role service_role");
+    await expect(rows(issue.replace(a, b))).rejects.toThrow(
+      "onboarding_required",
+    );
+    const [challenge] = await rows(issue);
+    expect(await rows(issue.replace("first", "other"))).toEqual([challenge]);
+    const submit = `select record_zip_attempt('${a}','${challenge.id}',true)`;
+    await expect(rows(submit.replace(a, b))).rejects.toThrow();
+    await rows(submit.replace("true", "false"));
+    await rows(submit);
+    await rows(submit);
+    await db.exec("set role authenticated");
+    expect(await rows("select challenges_solved from activity_daily")).toEqual([
+      { challenges_solved: 1 },
+    ]);
+    expect(await rows("select * from attempts")).toHaveLength(2);
+    expect(
+      await rows(
+        "select status from user_challenges where for_date=(now() at time zone 'Asia/Jakarta')::date",
+      ),
+    ).toEqual([{ status: "solved" }]);
+    await db.exec(`set request.jwt.claim.sub='${b}'`);
+    for (const table of [
+      "attempts",
+      "activity_daily",
+      "user_challenges",
+      "hint_logs",
+    ])
+      expect(await rows("select * from " + table)).toHaveLength(0);
+    await db.exec("set role anon");
+    await expect(rows("select * from profiles")).rejects.toThrow();
+  } finally {
+    await db.close();
+  }
+}, 30000);

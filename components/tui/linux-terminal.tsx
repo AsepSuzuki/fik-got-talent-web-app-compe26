@@ -18,7 +18,7 @@ function loadRuntime() {
   }));
 }
 
-export function LinuxTerminal() {
+export function LinuxTerminal({ archive }: { archive?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [attempt, restart] = useState(0);
   const [status, setStatus] = useState("Memuat Linux…");
@@ -60,9 +60,12 @@ export function LinuxTerminal() {
           Promise.all(
             ["README.txt", "soal.zip"].map(async (name) => ({
               name,
-              data: new Uint8Array(
-                await (await get("/challenges/1/" + name)).arrayBuffer(),
-              ),
+              data:
+                archive && name === "soal.zip"
+                  ? Uint8Array.from(atob(archive), (char) => char.charCodeAt(0))
+                  : new Uint8Array(
+                      await (await get("/challenges/1/" + name)).arrayBuffer(),
+                    ),
             })),
           ),
         ]);
@@ -132,7 +135,7 @@ export function LinuxTerminal() {
     }
     boot().catch(fail);
     return stop;
-  }, [attempt]);
+  }, [attempt, archive]);
   return (
     <section className="flex h-[484px] flex-col overflow-hidden rounded-tui border border-accent bg-[#111618]">
       <div className="flex h-[38px] items-center gap-3 border-b border-line bg-surface px-4 font-mono text-[13px] text-muted">

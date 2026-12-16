@@ -1,4 +1,6 @@
 "use client";
+import { supabase, type DailyZip } from "@/lib/supabase";
+import { AccountGate } from "./account-gate";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { ChallengeCard } from "@/components/tui/challenge-card";
@@ -8,7 +10,10 @@ import { TuiPanel } from "@/components/tui/tui-panel";
 import { CHALLENGES } from "@/lib/mock";
 
 export function ChallengeListScreen() {
-  const solved = useSyncExternalStore(
+  return <AccountGate>{(zip) => <List zip={zip} />}</AccountGate>;
+}
+function List({ zip }: { zip?: DailyZip }) {
+  const localSolved = useSyncExternalStore(
     (notify) => {
       window.addEventListener("pageshow", notify);
       return () => window.removeEventListener("pageshow", notify);
@@ -22,6 +27,7 @@ export function ChallengeListScreen() {
     },
     () => 0,
   );
+  const solved = zip ? Number(zip.status === "solved") : localSolved;
   const total = CHALLENGES.length;
 
   return (
@@ -46,7 +52,9 @@ export function ChallengeListScreen() {
             {solved} dari {total} soal selesai
           </p>
           <p className="mt-0.5 font-mono text-[12px] leading-[18px] text-dim">
-            progres tersimpan di browser ini
+            {zip
+              ? "progres tersimpan di akunmu"
+              : "progres tersimpan di browser ini"}
           </p>
         </div>
       </TuiPanel>
@@ -58,7 +66,7 @@ export function ChallengeListScreen() {
               <ChallengeCard
                 solved={!!solved}
                 index={challenge.index}
-                title={challenge.title}
+                title={zip?.title ?? challenge.title}
                 meta={challenge.meta}
                 footer={challenge.footer}
               />
@@ -67,7 +75,18 @@ export function ChallengeListScreen() {
         ))}
       </ul>
 
-      <div className="mt-16 flex justify-end">
+      <div className="mt-16 flex justify-end gap-4">
+        {zip && (
+          <TuiButton
+            variant="secondary"
+            onClick={async () => {
+              await supabase().auth.signOut({ scope: "local" });
+              window.location.replace("/login");
+            }}
+          >
+            Keluar
+          </TuiButton>
+        )}
         <TuiButton href="/soal/1" className="w-[320px]">
           {solved ? "Ulangi soal 1" : "Mulai soal 1"}
         </TuiButton>

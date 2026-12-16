@@ -1,5 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { AccountGate } from "./account-gate";
+import { connected, supabase, profile } from "@/lib/supabase";
 import { useState } from "react";
 import { OptionCard } from "@/components/tui/option-card";
 import { ScreenHeading, ScreenShell } from "@/components/tui/screen-shell";
@@ -17,6 +20,45 @@ function StepMarker({ done }: { done: boolean }) {
 }
 
 export function OnboardingScreen() {
+  return <AccountGate onboarding>{() => <Preferences />}</AccountGate>;
+}
+function Preferences() {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function save() {
+    if (!connected) return router.push("/soal");
+    setBusy(true);
+    setError("");
+    try {
+      const user = await profile();
+      if (!user) return window.location.replace("/login");
+      const difficulty = {
+        pemula: "beginner",
+        menengah: "intermediate",
+        berpengalaman: "experienced",
+      }[level];
+      const now = new Date().toISOString();
+      const { error } = await supabase()
+        .from("profiles")
+        .update({
+          difficulty,
+          minutes_per_day: minutes,
+          category,
+          onboarded_at: now,
+          updated_at: now,
+        })
+        .eq("id", user.id)
+        .select("id")
+        .single();
+      if (error) throw error;
+      router.push("/soal");
+    } catch {
+      setError("Gagal menyimpan pilihan. Coba lagi.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const [level, setLevel] = useState<Level["id"]>("pemula");
   const [category, setCategory] = useState<"ctf" | null>("ctf");
   const [minutes, setMinutes] = useState<number>(5);
@@ -28,7 +70,7 @@ export function OnboardingScreen() {
       status="INSERT onboarding"
       statusHint="[Enter] lanjut  [Tab] pindah pilihan"
     >
-      <ScreenHeading subtitle="Pilih level, kategori, dan waktu belajar. Soal harian dibuat mengikuti pilihan ini.">
+      <ScreenHeading subtitle="Pilih level, kategori, dan waktu belajar. Untuk saat ini tersedia satu latihan arsip per hari.">
         Halo, kita mulai dari mana?
       </ScreenHeading>
 
@@ -91,7 +133,10 @@ export function OnboardingScreen() {
               aria-label="Kategori soal"
               className="flex flex-wrap items-center gap-2"
             >
-              <TuiChip selected={category === "ctf"} onClick={() => setCategory("ctf")}>
+              <TuiChip
+                selected={category === "ctf"}
+                onClick={() => setCategory("ctf")}
+              >
                 CTF aktif
               </TuiChip>
               <TuiChip disabled>Web exploit segera hadir</TuiChip>
@@ -115,7 +160,12 @@ export function OnboardingScreen() {
           </div>
 
           <div className="mt-9 flex justify-end">
-            <TuiButton href="/soal" className="w-[320px]">
+            {error && (
+              <p role="alert" className="text-danger">
+                {error}
+              </p>
+            )}
+            <TuiButton onClick={save} disabled={busy} className="w-[320px]">
               Buat soal hari ini
             </TuiButton>
           </div>

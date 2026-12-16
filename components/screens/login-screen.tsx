@@ -1,5 +1,6 @@
 "use client";
 
+import { authMessage, connected, supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthTabs } from "@/components/tui/auth-tabs";
@@ -19,16 +20,36 @@ export function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false);
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice(null);
 
     if (!email.trim() || !password) {
-      setError("contoh error: email atau kata sandi belum tepat");
+      setError("email atau kata sandi belum tepat");
       return;
     }
 
     setError(null);
+    if (connected) {
+      if (busy) return;
+      setBusy(true);
+      try {
+        if (remember) sessionStorage.removeItem("cyberlearn:temporary");
+        else sessionStorage.setItem("cyberlearn:temporary", "1");
+        const { error } = await supabase().auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (error) return setError(authMessage(error, "login"));
+        window.location.replace("/soal");
+      } catch {
+        setError("Gagal terhubung ke Supabase. Coba lagi.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     router.push("/soal");
   }
 
@@ -63,7 +84,11 @@ export function LoginScreen() {
             <AuthTabs active="login" />
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+          <form
+            onSubmit={handleSubmit}
+            className="mt-6 flex flex-col gap-5"
+            noValidate
+          >
             <TuiInput
               id="email"
               label="Email"
@@ -116,13 +141,18 @@ export function LoginScreen() {
               </p>
             ) : null}
 
-            <TuiButton type="submit" size="lg" className="w-full">
+            <TuiButton
+              type="submit"
+              disabled={busy}
+              size="lg"
+              className="w-full"
+            >
               Masuk dan lanjut belajar
             </TuiButton>
 
             <p className="font-mono text-[12px] leading-[20px] text-dim">
-              Akun dipakai untuk menyimpan progres harian dan riwayat soal. Tidak ada
-              email promosi.
+              Akun dipakai untuk menyimpan progres harian dan riwayat soal.
+              Tidak ada email promosi.
             </p>
           </form>
         </TuiPanel>

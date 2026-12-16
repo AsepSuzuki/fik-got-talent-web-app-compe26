@@ -1,5 +1,6 @@
 "use client";
 
+import { authMessage, connected, supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthTabs } from "@/components/tui/auth-tabs";
@@ -19,8 +20,11 @@ export function RegisterScreen() {
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setNotice("");
 
     if (!name.trim()) {
       setError("isi nama tampilan dulu, boleh nama panggilan");
@@ -31,7 +35,7 @@ export function RegisterScreen() {
       return;
     }
     if (password.length < 8) {
-      setError("contoh error: kata sandi minimal 8 karakter");
+      setError("kata sandi minimal 8 karakter");
       return;
     }
     if (!agreed) {
@@ -40,6 +44,32 @@ export function RegisterScreen() {
     }
 
     setError(null);
+    if (connected) {
+      if (busy) return;
+      setBusy(true);
+      try {
+        sessionStorage.removeItem("cyberlearn:temporary");
+        const { data, error } = await supabase().auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { display_name: name.trim() },
+            emailRedirectTo: location.origin + "/soal",
+          },
+        });
+        if (error) return setError(authMessage(error, "signup"));
+        if (!data.session) {
+          setNotice("Periksa email untuk konfirmasi akun, lalu masuk.");
+          return;
+        }
+        window.location.replace("/onboarding");
+      } catch {
+        setError("Gagal terhubung ke Supabase. Coba lagi.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     router.push("/onboarding");
   }
 
@@ -73,7 +103,11 @@ export function RegisterScreen() {
             <AuthTabs active="register" />
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+          <form
+            onSubmit={handleSubmit}
+            className="mt-6 flex flex-col gap-5"
+            noValidate
+          >
             <TuiInput
               id="name"
               label="Nama tampilan"
@@ -112,6 +146,11 @@ export function RegisterScreen() {
               saya setuju belajar dengan jujur, flag dicari sendiri
             </TuiCheckbox>
 
+            {notice && (
+              <p role="status" className="text-success">
+                {notice}
+              </p>
+            )}
             {error ? (
               <p className="font-mono text-[12px] leading-[18px] text-danger">
                 <span aria-hidden="true">[!] </span>
@@ -119,13 +158,18 @@ export function RegisterScreen() {
               </p>
             ) : null}
 
-            <TuiButton type="submit" size="lg" className="w-full">
+            <TuiButton
+              type="submit"
+              disabled={busy}
+              size="lg"
+              className="w-full"
+            >
               Daftar dan pilih level
             </TuiButton>
 
             <p className="font-mono text-[12px] leading-[20px] text-dim">
-              Satu akun untuk satu jalur belajar. Progres disimpan per hari, bukan per
-              soal yang diulang.
+              Satu akun untuk satu jalur belajar. Progres disimpan per hari,
+              bukan per soal yang diulang.
             </p>
           </form>
         </TuiPanel>
