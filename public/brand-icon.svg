@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Sibermula</title>
+  <rect x="56" y="56" width="912" height="912" rx="118" fill="#141B1E" stroke="#2D3437" stroke-width="3"/>
+  <path d="M56 274 L56 174 Q56 56 174 56 L850 56 Q968 56 968 174 L968 274 Z" fill="#232A2D"/>
+  <rect x="56" y="271" width="912" height="3" fill="#2D3437"/>
+  <circle cx="152" cy="165" r="37" fill="#E57474"/>
+  <circle cx="240" cy="165" r="37" fill="#E5C76B"/>
+  <circle cx="328" cy="165" r="37" fill="#8CCF7E"/>
+  <polyline points="252,442 472,610 252,778" fill="none" stroke="#6CBFBF" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="548" y="706" width="252" height="74" rx="20" fill="#6CBFBF"/>
+</svg>
