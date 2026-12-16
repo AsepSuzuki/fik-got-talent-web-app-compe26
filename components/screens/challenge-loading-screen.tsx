@@ -21,7 +21,7 @@ export function ChallengeLoadingScreen() {
               loading membuat soal harian...
             </p>
             <p className="mt-2 font-mono text-[12px] leading-[18px] text-dim">
-              AI menulis cerita, kode menyiapkan file soal
+              menyiapkan berkas latihan
             </p>
           </TuiPanel>
 

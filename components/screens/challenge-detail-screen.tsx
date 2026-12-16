@@ -8,16 +8,31 @@ import { LinuxTerminal } from "@/components/tui/linux-terminal";
 import { TuiButton } from "@/components/tui/tui-button";
 import { TuiInput } from "@/components/tui/tui-input";
 import { TuiPanel } from "@/components/tui/tui-panel";
-import { BASE_COMMANDS, type Challenge } from "@/lib/mock";
+import {
+  BASE_COMMANDS,
+  CHALLENGES,
+  progressKey,
+  type Challenge,
+} from "@/lib/mock";
 
 export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
   return (
-    <AccountGate>
-      {(zip) => <Detail zip={zip} challenge={challenge} />}
+    <AccountGate key={challenge.id} practice={challenge.id !== "1"}>
+      {(zip, userId) => (
+        <Detail userId={userId} zip={zip} challenge={challenge} />
+      )}
     </AccountGate>
   );
 }
-function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
+function Detail({
+  challenge,
+  zip,
+  userId,
+}: {
+  challenge: Challenge;
+  zip?: DailyZip;
+  userId?: string;
+}) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [flag, setFlag] = useState("");
@@ -47,7 +62,7 @@ function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
         if (error) throw error;
         correct = data.correct;
       } else {
-        const response = await fetch("/api/challenges/1/submit", {
+        const response = await fetch(`/api/challenges/${challenge.id}/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ answer: flag }),
@@ -62,7 +77,7 @@ function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
       setDone(true);
       if (zip) return;
       try {
-        localStorage.setItem("cyberlearn:zip:v1", "solved");
+        localStorage.setItem(progressKey(challenge.id, userId), "solved");
       } catch {
         setError("Progres tidak dapat disimpan.");
       }
@@ -75,7 +90,7 @@ function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
 
   return (
     <ScreenShell
-      label={`SOAL ${number} DARI 1`}
+      label={`SOAL ${number} DARI ${CHALLENGES.length}`}
       meta={challenge.headerMeta}
       status="TERMINAL v86 xterm.js"
       statusHint="flag dicek hash di server"
@@ -102,17 +117,19 @@ function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
             bodyClassName="px-[23px] py-[19px]"
           >
             <dl className="grid grid-cols-[94px_minmax(0,1fr)] gap-x-4 font-mono text-[13px] leading-[22px] text-success">
-              {BASE_COMMANDS.map(([command, description]) => (
-                <div key={command} className="contents">
-                  <dt className="whitespace-pre">{command}</dt>
-                  <dd>{description}</dd>
-                </div>
-              ))}
+              {(challenge.commands ?? BASE_COMMANDS).map(
+                ([command, description]) => (
+                  <div key={command} className="contents">
+                    <dt className="whitespace-pre">{command}</dt>
+                    <dd>{description}</dd>
+                  </div>
+                ),
+              )}
             </dl>
           </TuiPanel>
         </div>
 
-        <LinuxTerminal archive={zip?.files[0].content} />
+        <LinuxTerminal challenge={challenge} archive={zip?.files[0].content} />
       </div>
 
       <TuiPanel
@@ -126,9 +143,14 @@ function Detail({ challenge, zip }: { challenge: Challenge; zip?: DailyZip }) {
             className="flex flex-wrap items-center gap-4 text-success"
           >
             <p>
-              ✓ Flag benar! Kamu berhasil menyelesaikan soal pertama. {error}
+              ✓ Flag benar! Kamu berhasil menyelesaikan soal {number}. {error}
             </p>
             <TuiButton href="/soal">Kembali ke Daftar</TuiButton>
+            {CHALLENGES[Number(number)] && (
+              <TuiButton href={"/soal/" + CHALLENGES[Number(number)].id}>
+                Soal berikutnya
+              </TuiButton>
+            )}
             <TuiButton onClick={() => window.location.reload()}>
               Ulangi Soal
             </TuiButton>

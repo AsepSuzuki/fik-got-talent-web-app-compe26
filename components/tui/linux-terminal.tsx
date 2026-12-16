@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import type { Challenge } from "@/lib/mock";
 import type { V86 } from "v86";
 import "@xterm/xterm/css/xterm.css";
 
@@ -18,7 +19,13 @@ function loadRuntime() {
   }));
 }
 
-export function LinuxTerminal({ archive }: { archive?: string }) {
+export function LinuxTerminal({
+  archive,
+  challenge,
+}: {
+  archive?: string;
+  challenge: Challenge;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const [attempt, restart] = useState(0);
   const [status, setStatus] = useState("Memuat Linux…");
@@ -58,13 +65,15 @@ export function LinuxTerminal({ archive }: { archive?: string }) {
             ).arrayBuffer(),
           ),
           Promise.all(
-            ["README.txt", "soal.zip"].map(async (name) => ({
+            challenge.files.map(async (name) => ({
               name,
               data:
                 archive && name === "soal.zip"
                   ? Uint8Array.from(atob(archive), (char) => char.charCodeAt(0))
                   : new Uint8Array(
-                      await (await get("/challenges/1/" + name)).arrayBuffer(),
+                      await (
+                        await get("/challenges/" + challenge.id + "/" + name)
+                      ).arrayBuffer(),
                     ),
             })),
           ),
@@ -85,7 +94,7 @@ export function LinuxTerminal({ archive }: { archive?: string }) {
         machine.add_listener("emulator-ready", resolve),
       );
       if (signal.aborted) return;
-      setStatus("Menyiapkan arsip…");
+      setStatus("Menyiapkan berkas…");
       for (const file of files)
         await machine.create_file("/" + file.name, file.data);
       if (signal.aborted) return;
@@ -135,7 +144,7 @@ export function LinuxTerminal({ archive }: { archive?: string }) {
     }
     boot().catch(fail);
     return stop;
-  }, [attempt, archive]);
+  }, [attempt, archive, challenge.id, challenge.files]);
   return (
     <section className="flex h-[484px] flex-col overflow-hidden rounded-tui border border-accent bg-[#111618]">
       <div className="flex h-[38px] items-center gap-3 border-b border-line bg-surface px-4 font-mono text-[13px] text-muted">

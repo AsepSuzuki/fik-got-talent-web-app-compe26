@@ -1,0 +1,5 @@
+RALAT PANITIA
+R-07 | Pembukaan | program P12
+R-08 | Penutupan | program P31
+R-09 | Lokakarya | program P13
+Cari kode program di agenda.txt. Gunakan baris BERLAKU.

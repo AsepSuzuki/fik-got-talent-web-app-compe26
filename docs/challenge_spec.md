@@ -85,3 +85,24 @@ of model prompts. Use these hints when the helper is unavailable.
 Before enabling a builder, solve its minimum and maximum difficulty in a
 fresh guest. Verify a second open yields the same answer, a decoy fails,
 and the last hint leaves the final extraction to the learner.
+
+## Practice set
+
+Routes 2–4 are fixed practice tasks. They share the daily challenge's Linux
+snapshot but each loads a separate file manifest. In connected mode they require
+a signed-in, onboarded user. Their completion is browser-local, scoped by user
+and challenge, and does not count toward Supabase daily activity.
+
+- **02 — Pesan Terakhir Arunika.** Decode the first Base64 log to find the
+  second log's decoding order. The second log gives the third order. Each
+  layer wraps the entire previous message.
+- **03 — Rekaman yang Disetujui.** Read the studio note and extract printable
+  strings from a synthetic, non-executable binary. Only one record matches
+  session, track and approval status. Six other codes are invalid.
+- **04 — Ralat Festival Ombak.** Follow the bulletin's correction number to a
+  program ID, then identify the current schedule entry. Assemble the answer
+  using the README format. All entities are fictional and no network is needed.
+
+Run `bun scripts/generate-practice.ts` to rebuild the practice files and
+server answer hashes. Run `bun scripts/check.mjs` to restore a fresh VM for
+each of the four challenges and verify the solution against the route handler.

@@ -7,42 +7,59 @@ import { ChallengeCard } from "@/components/tui/challenge-card";
 import { ScreenHeading, ScreenShell } from "@/components/tui/screen-shell";
 import { TuiButton } from "@/components/tui/tui-button";
 import { TuiPanel } from "@/components/tui/tui-panel";
-import { CHALLENGES } from "@/lib/mock";
+import { CHALLENGES, progressKey } from "@/lib/mock";
 
 export function ChallengeListScreen() {
-  return <AccountGate>{(zip) => <List zip={zip} />}</AccountGate>;
+  return (
+    <AccountGate>
+      {(zip, userId) => <List userId={userId} zip={zip} />}
+    </AccountGate>
+  );
 }
-function List({ zip }: { zip?: DailyZip }) {
+function List({ zip, userId }: { zip?: DailyZip; userId?: string }) {
   const localSolved = useSyncExternalStore(
     (notify) => {
       window.addEventListener("pageshow", notify);
-      return () => window.removeEventListener("pageshow", notify);
+      window.addEventListener("storage", notify);
+      return () => {
+        window.removeEventListener("pageshow", notify);
+        window.removeEventListener("storage", notify);
+      };
     },
     () => {
       try {
-        return Number(localStorage.getItem("cyberlearn:zip:v1") === "solved");
+        return CHALLENGES.filter(
+          (c) => localStorage.getItem(progressKey(c.id, userId)) === "solved",
+        )
+          .map((c) => c.id)
+          .join(",");
       } catch {
-        return 0;
+        return "";
       }
     },
-    () => 0,
+    () => "",
   );
-  const solved = zip ? Number(zip.status === "solved") : localSolved;
+  const isSolved = (id: string) =>
+    id === "1" && zip
+      ? zip.status === "solved"
+      : localSolved.split(",").includes(id);
+  const solved = CHALLENGES.filter((c) => isSolved(c.id)).length;
+  const next = CHALLENGES.find((c) => !isSolved(c.id));
   const total = CHALLENGES.length;
 
   return (
     <ScreenShell
       label="SOAL HARI INI"
-      meta="target 3 menit"
+      meta="CTF · terminal Linux"
       status="NORMAL soal harian"
       statusHint="[Enter] buka soal  [Tab] pindah kartu"
     >
-      <ScreenHeading subtitle="Pemula, CTF, 3 menit. Temukan flag di dalam arsip.">
+      <ScreenHeading subtitle="Satu tantangan harian dan tiga latihan bebas. Pilih soal untuk mulai.">
         Soal hari ini untukmu
       </ScreenHeading>
 
       <TuiPanel
-        title="PROGRES HARI INI"
+        title="PROGRES SOAL"
         active
         className="mt-8 h-[110px]"
         bodyClassName="flex items-center px-[23px] py-4"
@@ -53,7 +70,7 @@ function List({ zip }: { zip?: DailyZip }) {
           </p>
           <p className="mt-0.5 font-mono text-[12px] leading-[18px] text-dim">
             {zip
-              ? "progres tersimpan di akunmu"
+              ? "Soal 01 tersimpan di akunmu. Latihan 02–04 tersimpan di browser ini."
               : "progres tersimpan di browser ini"}
           </p>
         </div>
@@ -64,9 +81,11 @@ function List({ zip }: { zip?: DailyZip }) {
           <li key={challenge.id}>
             <Link href={"/soal/" + challenge.id}>
               <ChallengeCard
-                solved={!!solved}
+                solved={isSolved(challenge.id)}
                 index={challenge.index}
-                title={zip?.title ?? challenge.title}
+                title={
+                  challenge.id === "1" && zip ? zip.title : challenge.title
+                }
                 meta={challenge.meta}
                 footer={challenge.footer}
               />
@@ -87,8 +106,8 @@ function List({ zip }: { zip?: DailyZip }) {
             Keluar
           </TuiButton>
         )}
-        <TuiButton href="/soal/1" className="w-[320px]">
-          {solved ? "Ulangi soal 1" : "Mulai soal 1"}
+        <TuiButton href={"/soal/" + (next?.id ?? "1")} className="w-[320px]">
+          {next ? "Mulai soal " + next.id : "Ulangi soal 1"}
         </TuiButton>
       </div>
     </ScreenShell>

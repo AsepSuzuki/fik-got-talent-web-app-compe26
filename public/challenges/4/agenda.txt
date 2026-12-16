@@ -1,0 +1,5 @@
+PROGRAM | STATUS  | ACARA   | TEMPAT | MULAI
+P12     | BERLAKU | Perahu  | Koral  | 08.30
+P31     | BATAL   | Lentera | Muara  | 18.00
+P13     | BERLAKU | Kerang  | Muara  | 14.00
+P31     | BERLAKU | Lentera | Koral  | 19.30
