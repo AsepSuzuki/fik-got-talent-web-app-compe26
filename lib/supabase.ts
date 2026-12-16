@@ -1,3 +1,4 @@
+import type { Challenge } from "./challenges";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -45,21 +46,23 @@ export async function profile() {
   return result.data;
 }
 
-export type DailyZip = {
-  id: string;
-  status: "pending" | "solved";
-  title: string;
-  story: string;
-  files: { path: string; content: string }[];
-};
-export async function dailyZip() {
-  const result = await supabase().functions.invoke("generate-challenges", {
-    body: {},
-  });
-  const item: DailyZip = result.data?.challenges?.[0];
-  if (result.error || !item?.id || !item.files?.[0]?.content)
-    throw Error("Soal belum tersedia.");
-  return item;
+export async function dailySet(signal: AbortSignal): Promise<Challenge[]> {
+  for (let tries = 0; tries < 20; tries++) {
+    signal.throwIfAborted();
+    const { data, error } = await supabase().functions.invoke(
+      "generate-challenges",
+      { body: {}, signal },
+    );
+    if (error) throw error;
+    if (data?.waiting) {
+      await new Promise((r) => setTimeout(r, 1000));
+      continue;
+    }
+    if (!Array.isArray(data?.challenges) || !data.challenges.length)
+      throw Error("Soal belum tersedia.");
+    return data.challenges;
+  }
+  throw Error("Waktu tunggu habis.");
 }
 
 export function authMessage(

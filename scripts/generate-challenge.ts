@@ -10,7 +10,7 @@ const inner = zipSync(
   options,
 );
 writeFileSync(
-  "public/challenges/1/soal.zip",
+  "scripts/fixtures/challenges/1/soal.zip",
   zipSync(
     {
       "lapis-1/petunjuk.txt": strToU8(

@@ -1,32 +1,16 @@
 # Sibermula setup
 
-## Local practice
+## Daily challenges
 
-Use Bun 1.4.5 from the repository root. Leave both Supabase variables unset.
+Run `bun install`. Both public Supabase variables below are required for live play.
+Keep the versioned v86 runtime and student snapshot together under public/v86.
+Deploy migrations before submit-flag and generate-challenges. Set NVIDIA_API_KEY
+and NVIDIA_MODEL (tested with `nvidia/nemotron-3.5-bolt-e4b`) as Edge Function secrets. Never put these in the frontend.
+Review daily_generation.metrics for provider status, model, validation errors,
+latency and AI-generated item count. Missing credentials trigger fallback.
 
-```sh
-bun install
-bun --bun run dev
-```
-
-Open [the practice ZIP](http://localhost:3000/soal/1). If Turbopack cannot bind its worker port, run `bun --bun run dev --webpack`. Follow the [solve walkthrough](challenge_spec.md#solve-and-reset) and confirm reset restores the files.
-
-Keep `libv86.js`, `v86.wasm`, `seabios.bin`, `vgabios.bin`, `student.gz` and `LICENSE` together in `public/v86/`. The local fixture needs `public/challenges/1/README.txt` and `soal.zip`. For a blank terminal, check the browser network panel for missing assets and run `bun scripts/check.mjs` to isolate snapshot or fixture failures. See [rebuild instructions](challenge_spec.md#rebuild-and-verify).
-
-## Account mode
-
-The app supports one nested ZIP per account per Jakarta day. Difficulty and study
-time are saved for the future planner. The current archive has two layers for
-every level. AI and hint generation are disabled.
-
-## Local verification
-
-Run `bun install` and `bun test scripts/backend.test.mjs scripts/edge.test.mjs`.
-The tests use embedded Postgres with simulated Auth roles and a stub HTTP
-transport for the Edge handlers. They do not contact a hosted project.
-
-With both public environment variables absent, the app runs the original
-local demo. Local solves are separate from account progress.
+Run `bun test scripts/*.test.mjs`, `bun scripts/check-daily.mjs` (live builders
+inside v86), and `bun scripts/check.mjs` (legacy fixtures only).
 
 ## Connect a Supabase project
 
@@ -71,4 +55,4 @@ Register at `/daftar`, confirm email if required, and save onboarding settings.
 Open the ZIP twice and verify it yields the same answer. Submit a wrong answer,
 then solve it. Reopen the list and confirm completion after signing out and back
 in. A second account should have its own archive and pending progress.
-The mock submission route cannot write account progress.
+Check that a refresh does not create another daily generation row.

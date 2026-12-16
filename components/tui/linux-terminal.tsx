@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Challenge } from "@/lib/mock";
+import type { Challenge } from "@/lib/challenges";
 import type { V86 } from "v86";
 import "@xterm/xterm/css/xterm.css";
 
@@ -19,13 +19,7 @@ function loadRuntime() {
   }));
 }
 
-export function LinuxTerminal({
-  archive,
-  challenge,
-}: {
-  archive?: string;
-  challenge: Challenge;
-}) {
+export function LinuxTerminal({ challenge }: { challenge: Challenge }) {
   const root = useRef<HTMLDivElement>(null);
   const [attempt, restart] = useState(0);
   const [status, setStatus] = useState("Memuat Linux…");
@@ -64,19 +58,14 @@ export function LinuxTerminal({
               r.body!.pipeThrough(new DecompressionStream("gzip")),
             ).arrayBuffer(),
           ),
-          Promise.all(
-            challenge.files.map(async (name) => ({
-              name,
-              data:
-                archive && name === "soal.zip"
-                  ? Uint8Array.from(atob(archive), (char) => char.charCodeAt(0))
-                  : new Uint8Array(
-                      await (
-                        await get("/challenges/" + challenge.id + "/" + name)
-                      ).arrayBuffer(),
-                    ),
-            })),
-          ),
+          challenge.files.map(({ path, content }) => {
+            if (!/^(records\/)?[a-zA-Z0-9_-]+\.[a-z]+$/i.test(path))
+              throw Error("Invalid file");
+            return {
+              name: path.replace("records/", "record-"),
+              data: Uint8Array.from(atob(content), (c) => c.charCodeAt(0)),
+            };
+          }),
         ]);
       if (signal.aborted) return;
       setStatus("Memulihkan sesi Linux…");
@@ -139,12 +128,12 @@ export function LinuxTerminal({
       await machine.run();
       if (!signal.aborted)
         machine.serial0_send(
-          `stty rows ${term.rows} cols ${term.cols} && cp /mnt/* . && echo READY\n`,
+          `stty rows ${term.rows} cols ${term.cols} && cp /mnt/* . && ${challenge.type === "osint_doc" ? 'mkdir records && for f in record-*; do mv "$f" "records/${f#record-}"; done && ' : ""}echo READY\n`,
         );
     }
     boot().catch(fail);
     return stop;
-  }, [attempt, archive, challenge.id, challenge.files]);
+  }, [attempt, challenge.id, challenge.files, challenge.type]);
   return (
     <section className="flex h-[484px] flex-col overflow-hidden rounded-tui border border-accent bg-[#111618]">
       <div className="flex h-[38px] items-center gap-3 border-b border-line bg-surface px-4 font-mono text-[13px] text-muted">

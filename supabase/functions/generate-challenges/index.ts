@@ -1,42 +1,31 @@
-import * as zip from "npm:fflate@0.8.4";
 import { serve } from "../_shared/handler.mjs";
-import { archive, digest, flagFor } from "../_shared/zip.mjs";
+import { createItems, materialize } from "../_shared/daily.mjs";
 
 serve(async ({ db, user, pepper, reply }) => {
-  const seed = crypto.randomUUID().replaceAll("-", "");
-  const { data, error } = await db
-    .rpc("issue_zip", {
-      p_user: user,
-      p_seed: "\\x" + seed,
-      p_hash: digest(pepper, flagFor(pepper, seed)),
-      p_flavor: {
-        title: "Arsip yang Terkunci Berlapis",
-        story:
-          "Sebuah arsip lama ditemukan di server latihan. Di dalamnya ada petunjuk menuju flag. Buka lapis demi lapis, jangan buru-buru.",
-        source: "fallback",
-      },
-    })
-    .single();
-  if (error?.message === "onboarding_required")
-    return reply({ error: "onboarding" }, 409);
-  if (error) throw error;
-  const bytes = archive(flagFor(pepper, data.seed.slice(2)), zip);
+  const claim = { p_user: user, p_owner: crypto.randomUUID() };
+  async function rpc(extra = {}) {
+    const { data, error } = await db.rpc("daily_set", { ...claim, ...extra });
+    if (error) throw error;
+    return data;
+  }
+  let state;
+  try {
+    state = await rpc();
+  } catch (e) {
+    if (e.message === "onboarding_required")
+      return reply({ error: "onboarding" }, 409);
+    throw e;
+  }
+  if (state.waiting) return reply({ waiting: true }, 202);
+  if (!state.ready) {
+    const { items, metrics } = await createItems(state, pepper, (k) =>
+      Deno.env.get(k),
+    );
+    state = await rpc({ p_day: state.day, p_items: items, p_metrics: metrics });
+  }
+  if (!state.ready) return reply({ waiting: true }, 202);
   return reply({
-    challenges: [
-      {
-        id: data.id,
-        status: data.status,
-        type: "nested_zip",
-        idx: 0,
-        ...data.flavor,
-        files: [
-          {
-            path: "soal.zip",
-            encoding: "base64",
-            content: btoa(String.fromCharCode(...bytes)),
-          },
-        ],
-      },
-    ],
+    day: state.day,
+    challenges: state.rows.map((r) => materialize(r, pepper)),
   });
 });

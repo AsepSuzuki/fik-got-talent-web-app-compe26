@@ -64,7 +64,7 @@ Three runtimes only: **browser**, **Supabase**, **NIM**. No custom server, no qu
 Target sequence for one challenge:
 
 1. User opens a challenge → client already has (or fetches) the challenge payload from
-   `generate-challenges`: `{ id, type, title, story, files[], status, hints[] }`.
+   `generate-challenges`: `{ id, type, title, story, files[], status, source }`.
 2. Load static assets once per session: `v86.wasm`, `seabios.bin`, `vgabios.bin`,
    the Buildroot image, and a **pre-baked snapshot** (`initial_state`).
 3. Instantiate v86 with the snapshot as the initial state (skips cold boot), attach
@@ -94,6 +94,13 @@ failed VM doesn't take the whole demo with it.
 
 ## 5. Edge Functions
 
+The daily_set transaction reserves a user/day before inference. Concurrent
+requests receive HTTP 202 and poll. After 15 seconds a stale reservation
+can only be completed using fallback. A single commit writes the entire set
+and its secrets. Existing ZIP rows keep their original IDs and scores.
+Hints are served by a client-side mock and never included in NVIDIA requests.
+
+
 All three require a valid user JWT. All three are the only place the service role key
 or the NIM key exists.
 
@@ -104,7 +111,7 @@ Called on the first challenge view of the day. Idempotent.
 ```
 POST {} → 200 {
   challenges: [{
-    id, idx, type, difficulty, title, story, hints: string[3], status,
+    id, idx, type, difficulty, title, story, source, status,
     files: [{ path, encoding: "utf8"|"base64", content }]
   }]
 }
@@ -128,7 +135,7 @@ Trim the answer, compute HMAC-SHA256 with the server pepper, constant-time compa
 `challenge_secrets.flag_hash`, write `attempts`, and on success set `user_challenges.status`
 = `solved`. Never returns the flag, never calls the LLM.
 
-### `ai-helper`
+### Future `ai-helper` (separate provider, currently mocked)
 
 ```
 POST { challenge_id, answer?, help_level: 1|2|3 } → 200 { message }

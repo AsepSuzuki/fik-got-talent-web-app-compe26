@@ -17,7 +17,6 @@ serve(async ({ db, user, pepper, body, reply }) => {
     .select("challenge_secrets!inner(flag_hash)")
     .eq("id", body.challenge_id)
     .eq("user_id", user)
-    .eq("type", "nested_zip")
     .maybeSingle();
   if (error) throw error;
   if (!data) return reply({ error: "not_found" }, 404);
@@ -26,7 +25,7 @@ serve(async ({ db, user, pepper, body, reply }) => {
     body.answer,
     data.challenge_secrets.flag_hash,
   );
-  const result = await db.rpc("record_zip_attempt", {
+  const result = await db.rpc("record_attempt", {
     p_user: user,
     p_challenge: body.challenge_id,
     p_correct: correct,
