@@ -30,7 +30,7 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
       return req.headers.get("authorization") === "Bearer valid"
         ? Response.json({ id: user })
         : Response.json({ message: "denied" }, { status: 401 });
-    if (pathname === "/rest/v1/rpc/daily_set") {
+    if (pathname === "/rest/v1/rpc/play_set") {
       const payload = await req.json();
       if (payload.p_items)
         issued = {

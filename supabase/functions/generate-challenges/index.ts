@@ -1,16 +1,22 @@
 import { serve } from "../_shared/handler.mjs";
 import { createItems, materialize } from "../_shared/daily.mjs";
 
-serve(async ({ db, user, pepper, reply }) => {
+serve(async ({ db, user, pepper, reply, body }) => {
   const claim = { p_user: user, p_owner: crypto.randomUUID() };
   async function rpc(extra = {}) {
-    const { data, error } = await db.rpc("daily_set", { ...claim, ...extra });
+    const { data, error } = await db.rpc("play_set", { ...claim, ...extra });
     if (error) throw error;
     return data;
   }
   let state;
   try {
-    state = await rpc();
+    if (
+      body?.after !== undefined &&
+      (typeof body.after !== "string" ||
+        !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(body.after))
+    )
+      return reply({ error: "invalid_round" }, 400);
+    state = await rpc({ p_after: body?.after ?? null });
   } catch (e) {
     if (e.message === "onboarding_required")
       return reply({ error: "onboarding" }, 409);
@@ -26,6 +32,7 @@ serve(async ({ db, user, pepper, reply }) => {
   if (!state.ready) return reply({ waiting: true }, 202);
   return reply({
     day: state.day,
+    bonusRounds: state.bonusRounds,
     challenges: state.rows.map((r) => materialize(r, pepper)),
   });
 });

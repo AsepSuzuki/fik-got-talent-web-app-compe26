@@ -9,7 +9,14 @@ const objectives = [
   "Dekode catatan kasus",
   "Temukan teks dalam data biner",
 ];
-export function planDay({ level, minutes, history, rows, day }) {
+export function planDay({
+  level,
+  minutes,
+  history,
+  rows,
+  day,
+  bonusRounds = 0,
+}) {
   const rank = ["beginner", "intermediate", "experienced"].indexOf(level);
   const count = Math.min(
     5,
@@ -17,28 +24,31 @@ export function planDay({ level, minutes, history, rows, day }) {
   );
   const last = rows.at(-1) ?? history[0];
   const start = last ? (types.indexOf(last.type) + 1) % 4 : 0;
-  return Array.from({ length: count - rows.length }, (_, i) => {
-    const idx = rows.length + i,
-      type = types[(i + start) % 4];
-    const r = crypto.getRandomValues(new Uint32Array(1))[0];
-    const decoys =
-      type === "nested_zip"
-        ? rank * 2 + (r % 2)
-        : type === "binary_strings"
-          ? [0, 3, 7][rank] + (r % (rank ? 4 : 3))
-          : 0;
-    return {
-      idx,
-      type,
-      plan: {
-        version: 1,
-        day,
-        steps:
-          rank + 1 + Number(type === "nested_zip" && rank === 2 && !!(r & 2)),
-        decoys,
-      },
-    };
-  });
+  return Array.from(
+    { length: bonusRounds > 0 ? 2 : count - rows.length },
+    (_, i) => {
+      const idx = rows.length + i,
+        type = types[(i + start) % 4];
+      const r = crypto.getRandomValues(new Uint32Array(1))[0];
+      const decoys =
+        type === "nested_zip"
+          ? rank * 2 + (r % 2)
+          : type === "binary_strings"
+            ? [0, 3, 7][rank] + (r % (rank ? 4 : 3))
+            : 0;
+      return {
+        idx,
+        type,
+        plan: {
+          version: 1,
+          day,
+          steps:
+            rank + 1 + Number(type === "nested_zip" && rank === 2 && !!(r & 2)),
+          decoys,
+        },
+      };
+    },
+  );
 }
 const field = z
   .string()

@@ -39,6 +39,9 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
     await db.exec(
       await Bun.file("supabase/migrations/20261217000100_daily.sql").text(),
     );
+    await db.exec(
+      await Bun.file("supabase/migrations/20261217000200_bonus.sql").text(),
+    );
     await db.exec(`insert into auth.users values ('${b}','{}');
       set role authenticated; set request.jwt.claim.sub='${a}';`);
     expect(await rows("select id from profiles")).toEqual([{ id: a }]);
@@ -81,6 +84,51 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
         "select status from user_challenges where idx=0 and for_date=(now() at time zone 'Asia/Jakarta')::date",
       ),
     ).toEqual([{ status: "solved" }]);
+    await db.exec("set role service_role");
+    const play = async (after, owner = crypto.randomUUID(), items = null) =>
+      (
+        await db.query("select play_set($1,$2,$3,$4) as state", [
+          a,
+          owner,
+          after,
+          items && JSON.stringify(items),
+        ])
+      ).rows[0].state;
+    const solve = async (id) =>
+      rows(`select record_attempt('${a}','${id}',true)`);
+    const previous = (await play(null)).rows.at(-1).id;
+    expect((await play(previous)).bonusRounds).toBe(0);
+    await solve(previous);
+    let anchor = previous;
+    for (const round of [1, 2]) {
+      const token = crypto.randomUUID();
+      const start = await play(anchor, token);
+      expect(start.fresh).toBe(true);
+      expect(start.bonusRounds).toBe(round);
+      expect((await play(anchor)).waiting).toBe(true);
+      const payload = [0, 1].map((i) => ({
+        idx: start.rows.length + i,
+        type: "encoded_log",
+        plan: {},
+        flavor: {},
+        seed: "abcd",
+        hash: "test",
+      }));
+      await expect(play(null, token, payload.slice(1))).rejects.toThrow(
+        "invalid_bonus_size",
+      );
+      const result = await play(null, token, payload);
+      expect(result.rows.length).toBe(2 + 2 * round);
+      for (const row of result.rows.slice(-2)) await solve(row.id);
+      expect((await play(anchor)).ready).toBe(true);
+      anchor = result.rows.at(-1).id;
+    }
+    const capped = await play(anchor);
+    expect(capped.ready).toBe(true);
+    expect(capped.bonusRounds).toBe(2);
+    expect(capped.rows).toHaveLength(6);
+    await db.exec("set role authenticated");
+    await expect(play(anchor)).rejects.toThrow();
     await db.exec(`set request.jwt.claim.sub='${b}'`);
     for (const table of [
       "attempts",

@@ -8,11 +8,11 @@ export function AccountGate({
   children,
   onboarding = false,
 }: {
-  children: (items: Challenge[]) => ReactNode;
+  children: (items: Challenge[], bonusRounds: number, day: string) => ReactNode;
   onboarding?: boolean;
 }) {
   const [state, setState] = useState<"loading" | "error" | "ready">("loading");
-  const [items, setItems] = useState<Challenge[]>([]);
+  const [set, setDaily] = useState<Awaited<ReturnType<typeof dailySet>>>();
   const [loading, setLoading] = useState("Memuat akun…");
   useEffect(() => {
     if (!connected) return;
@@ -29,7 +29,7 @@ export function AccountGate({
         setLoading("Menyiapkan tantangan hari ini…");
         const item = await dailySet(controller.signal);
         if (!live) return;
-        setItems(item);
+        setDaily(item);
       }
       setState("ready");
     }
@@ -53,7 +53,12 @@ export function AccountGate({
   }, [onboarding]);
   if (!connected)
     return <p className="p-12">Konfigurasi Supabase diperlukan.</p>;
-  if (state === "ready") return children(items);
+  if (state === "ready")
+    return children(
+      set?.challenges ?? [],
+      set?.bonusRounds ?? 0,
+      set?.day ?? "",
+    );
   return (
     <main className="p-12 font-mono text-ink" role="status">
       {state === "loading" ? (
