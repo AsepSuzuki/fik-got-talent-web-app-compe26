@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Sibermula</title>
+  <defs>
+    <clipPath id="frame">
+      <rect x="56" y="56" width="912" height="912" rx="118"/>
+    </clipPath>
+  </defs>
+  <rect x="56" y="56" width="912" height="912" rx="118" fill="#141B1E" stroke="#2D3437" stroke-width="3"/>
+  <g clip-path="url(#frame)">
+    <rect x="56" y="56" width="912" height="218" fill="#232A2D"/>
+    <rect x="56" y="271" width="912" height="3" fill="#2D3437"/>
+  </g>
+  <circle cx="152" cy="165" r="37" fill="#E57474"/>
+  <circle cx="240" cy="165" r="37" fill="#E5C76B"/>
+  <circle cx="328" cy="165" r="37" fill="#8CCF7E"/>
+  <polyline points="252,442 472,610 252,778" fill="none" stroke="#6CBFBF" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="548" y="706" width="252" height="74" rx="20" fill="#6CBFBF"/>
+</svg>
