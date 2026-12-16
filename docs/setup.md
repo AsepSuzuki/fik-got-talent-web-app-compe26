@@ -1,4 +1,4 @@
-# Cyberlearn setup
+# Sibermula setup
 
 ## Local practice
 

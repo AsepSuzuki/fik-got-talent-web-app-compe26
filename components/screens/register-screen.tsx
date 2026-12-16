@@ -48,7 +48,7 @@ export function RegisterScreen() {
       if (busy) return;
       setBusy(true);
       try {
-        sessionStorage.removeItem("cyberlearn:temporary");
+        sessionStorage.removeItem("sibermula:temporary");
         const { data, error } = await supabase().auth.signUp({
           email: email.trim(),
           password,

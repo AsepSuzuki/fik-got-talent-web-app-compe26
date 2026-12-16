@@ -18,8 +18,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "cyberlearn — belajar cyber security 5 menit sehari",
-    template: "%s · cyberlearn",
+    default: "sibermula — belajar cyber security 5 menit sehari",
+    template: "%s · sibermula",
   },
   description:
     "Satu soal CTF kecil setiap hari untuk pemula, dikerjakan di terminal Linux yang berjalan di browser.",

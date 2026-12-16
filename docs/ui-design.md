@@ -1,4 +1,4 @@
-# UI design system — "cyberlearn" TUI
+# UI design system — "sibermula" TUI
 
 Extracted from the Figma file **TUI Design System — Platform Belajar Cyber Security (Copy)**
 (`NmLow9rn0zxTADZDbiYc13`), read via the Figma MCP on 16 Dec 2026.
@@ -15,7 +15,7 @@ Frames: `01 Foundations` (3:2) · `02 Components` (3:79) · `03 Screen Onboardin
 
 ## 1. The idea in one paragraph
 
-The whole product pretends to be one terminal window: a 56 px top bar with a `_ cyberlearn`
+The whole product pretends to be one terminal window: a 56 px top bar with a `_ sibermula`
 wordmark, a 36 px bottom status bar reading `INSERT onboarding` / `NORMAL soal harian`, and
 content made of bordered panels whose title bars are drawn in ASCII (`┌─ JUDUL ────┐`).
 Mono type everywhere except headings, which switch to Gabarito. No shadows, no gradients,
@@ -35,7 +35,7 @@ no rounded cards over 4 px. The terminal itself is just the same panel primitive
 | Gutter | **64 px** on onboarding/soal-harian/helper/login/daftar, **48 px** on the detail screen — *decide: pick one, see §13* |
 | Typical panel gap | 24 px vertical, 24–32 px horizontal |
 
-**Header** (all screens): `_ cyberlearn` (18 px mono bold, `#6CBFBF`) at x 28 · screen label
+**Header** (all screens): `_ sibermula` (18 px mono bold, `#6CBFBF`) at x 28 · screen label
 (14 px mono medium, `#DADADA`, authored uppercase, e.g. `SOAL HARI INI`) at x 260 ·
 right-aligned context line (12 px mono regular, `#B3B9B8`) ending 28 px from the right edge.
 
@@ -219,7 +219,7 @@ increased letter-spacing (`0.08em` reads correctly at this size).
 - Container: bg `#101416`, border `#6CBFBF` (740 × 484 on the detail screen), radius 4.
 - Title bar 38 px `#232A2D`: `● ● ●   terminal linux v86` (13 px bold `#B3B9B8`).
 - Body: 14 px mono, `#8CCF7E`, line height 26 px, padding 21 px.
-- Prompt: `pemula@cyberlearn:~$ ` — user is always `pemula`, host always `cyberlearn`.
+- Prompt: `pemula@sibermula:~$ ` — user is always `pemula`, host always `sibermula`.
 - Cursor: solid block `█` in accent, blinking.
 - Boot line is part of the illusion: `boot ok, snapshot bersih` appears before the prompt.
 
@@ -238,7 +238,7 @@ Two 600 px panels at y 91, gutter 48: welcome terminal (560) + form (592), 32 px
 Welcome terminal is static boot text:
 
 ```
->_ cyberlearn
+>_ sibermula
 
 Belajar cyber security
 untuk pemula, pelan-pelan
@@ -250,7 +250,7 @@ kategori: CTF
 level: pemula sampai berpengalaman
 waktu: 5, 10, atau 15 menit
 
-pemula@cyberlearn:~$ mulai
+pemula@sibermula:~$ mulai
 memuat onboarding...
 
 Satu soal kecil hari ini
@@ -320,7 +320,7 @@ Bottom: `KIRIM FLAG` panel (1184 × 110) containing a 760 px input with `> FLAG{
 placeholder, `[ Kirim flag ]` primary (180 px) and `[ Minta petunjuk ]` secondary (162 px).
 
 **This screen fixes product decisions, not just visuals:** flag format is uppercase
-`FLAG{...}`; guest prompt is `pemula@cyberlearn`; the builder writes `soal.zip`, `README.txt`
+`FLAG{...}`; guest prompt is `pemula@sibermula`; the builder writes `soal.zip`, `README.txt`
 and a `lapis-1/petunjuk.txt` layer; and `ls`, `cat`, `cd`, `unzip`, `strings`, `base64 -d`
 must exist in the image.
 
@@ -443,9 +443,9 @@ Fonts: `next/font/google` → `Gabarito` (`display: "swap"`, weights 400/700) an
 | Question from `prd.md` / `data_model.md` | Answer from the design |
 |---|---|
 | Flag format (was open) | `FLAG{...}`, uppercase, 5 chars + braces minimum shown |
-| Guest prompt / host name | `pemula@cyberlearn` |
+| Guest prompt / host name | `pemula@sibermula` |
 | Tools the image must ship | `ls`, `cd`, `cat`, `unzip`, `strings`, `base64` |
 | Challenge file naming | `soal.zip`, `README.txt`, `lapis-1/petunjuk.txt` |
-| Product name (open question #5) | working name `cyberlearn` |
+| Product name (open question #5) | working name `sibermula` |
 | Level copy | Pemula / Menengah / Berpengalaman with the exact Indonesian descriptions above |
 | Onboarding steps | 3 steps: level → kategori → waktu belajar |

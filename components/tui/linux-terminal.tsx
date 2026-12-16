@@ -131,7 +131,7 @@ export function LinuxTerminal({
           ready = true;
           clearTimeout(timer);
           setStatus("");
-          term.writeln("Cyberlearn Linux\r\nLingkungan latihan siap.\r\n");
+          term.writeln("Sibermula Linux\r\nLingkungan latihan siap.\r\n");
           term.onData((data) => machine.serial0_send(data));
           term.focus();
         }

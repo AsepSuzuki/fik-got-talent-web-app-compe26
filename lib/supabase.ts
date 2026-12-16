@@ -14,7 +14,7 @@ const storage = {
   },
   setItem(name: string, value: string) {
     this.removeItem(name);
-    const store = sessionStorage.getItem("cyberlearn:temporary")
+    const store = sessionStorage.getItem("sibermula:temporary")
       ? sessionStorage
       : localStorage;
     store.setItem(name, value);

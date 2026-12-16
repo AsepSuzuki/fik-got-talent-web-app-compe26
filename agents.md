@@ -39,7 +39,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## Project Overview
 
-CyberLearn — Platform Belajar Cyber Security (MVP): Next.js 16 + Tailwind CSS v4 + Supabase + client-side `v86` (`public/v86/student.gz`) + `xterm.js`.
+Sibermula — Platform Belajar Cyber Security (MVP): Next.js 16 + Tailwind CSS v4 + Supabase + client-side `v86` (`public/v86/student.gz`) + `xterm.js`.
 
 ### Key Structure
 - `docs/` — lowercase specs and guides (`prd.md`, `architecture.md`, `data_model.md`, `ui-design.md`, `challenge_spec.md`, `build_plan.md`, `setup.md`, `TODO.docx`)

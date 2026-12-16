@@ -51,11 +51,11 @@ mkdir -p /home/student/soal
 chown -R 1000:1000 /home/student
 echo 'exec su student' > /etc/profile
 cd /home/student/soal
-export PS1='student@cyberlearn:\\w$ '
+export PS1='student@sibermula:\\w$ '
 exec su student
 `);
 
-await wait("student@cyberlearn:~/soal$ ");
+await wait("student@sibermula:~/soal$ ");
 await vm.stop();
 writeFileSync(
   process.argv[3] ?? "public/v86/student.gz",

@@ -77,7 +77,7 @@ export function TerminalWindow({
                 showCursor ? <Cursor /> : null
               ) : line.kind === "prompt" ? (
                 <>
-                  <span className="text-accent">pemula@cyberlearn:~$ </span>
+                  <span className="text-accent">pemula@sibermula:~$ </span>
                   <span className="text-success">{line.cmd}</span>
                   {showCursor ? <Cursor /> : null}
                 </>
