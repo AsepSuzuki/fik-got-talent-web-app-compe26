@@ -161,16 +161,6 @@ function Congratulations({
               pukul 00.00 WIB!
             </p>
           )}
-          <TuiButton
-            variant="secondary"
-            disabled={busy}
-            onClick={async () => {
-              await supabase().auth.signOut({ scope: "local" });
-              location.replace("/login");
-            }}
-          >
-            Keluar
-          </TuiButton>
         </TuiPanel>
       </div>
     </ScreenShell>

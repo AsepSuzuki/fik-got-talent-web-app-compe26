@@ -85,7 +85,7 @@ function Detail({
 
   return (
     <ScreenShell
-      label={`SOAL ${number} DARI ${items.length}`}
+      label=""
       meta={labels[challenge.type] + " · " + levels[challenge.difficulty]}
       status="TERMINAL v86 xterm.js"
       statusHint="flag dicek hash di server"
