@@ -36,3 +36,15 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Project Overview
+
+CyberLearn — Platform Belajar Cyber Security (MVP): Next.js 16 + Tailwind CSS v4 + Supabase + client-side `v86` (`public/v86/student.gz`) + `xterm.js`.
+
+### Key Structure
+- `docs/` — lowercase specs and guides (`prd.md`, `architecture.md`, `data_model.md`, `ui-design.md`, `challenge_spec.md`, `build_plan.md`, `setup.md`, `TODO.docx`)
+- `app/` — routes (`/login`, `/daftar`, `/onboarding`, `/soal`, `/soal/[id]`, `/helper`) and `/api/challenges/[id]/submit`
+- `components/screens/` & `components/tui/` — TUI screens and primitives, including `linux-terminal.tsx` (`v86` + `xterm.js`)
+- `public/v86/` & `public/challenges/1..4/` — Buildroot snapshot (`student.gz`) and 4 practice challenges (nested zip, encoded log, binary strings, OSINT document)
+- `supabase/` — SQL migrations (`20261216000100_cyberlearn.sql`) and Edge Functions (`generate-challenges`, `submit-flag`)
+- `scripts/` — VM boot/check scripts (`boot.mjs`, `check.mjs`), challenge generators (`generate-challenge.ts`, `generate-practice.ts`), and tests (`backend.test.mjs`, `edge.test.mjs`)
