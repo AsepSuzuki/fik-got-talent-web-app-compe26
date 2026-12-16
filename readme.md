@@ -17,7 +17,6 @@ how it is put together.
 | [`docs/challenge_spec.md`](./docs/challenge_spec.md) | The four builders, VM file layout, flag format, hint ladder. |
 | [`docs/build_plan.md`](./docs/build_plan.md) | Hour-by-hour P0 order, acceptance checks, cut list, demo script. |
 | [`docs/setup.md`](./docs/setup.md) | Local demo, VM assets, Supabase and verification. |
-| [`docs/TODO.docx`](./docs/TODO.docx) | Working checklist: docs, open decisions, hour-1 v86 gate, backend, builders, frontend, demo. |
 
 ## Stack
 
