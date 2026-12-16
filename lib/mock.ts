@@ -1,0 +1,188 @@
+import type { TerminalLine } from "@/components/tui/terminal-window";
+
+export type Level = {
+  id: "pemula" | "menengah" | "berpengalaman";
+  title: string;
+  description: string;
+};
+
+export const LEVELS: Level[] = [
+  {
+    id: "pemula",
+    title: "Pemula",
+    description: "Baru mulai belajar keamanan siber, dipandu perintah dasar",
+  },
+  {
+    id: "menengah",
+    title: "Menengah",
+    description: "Sudah pernah memakai terminal, soal dua lapis",
+  },
+  {
+    id: "berpengalaman",
+    title: "Berpengalaman",
+    description: "Sudah ikut CTF, pengecoh dan lapisan lebih banyak",
+  },
+];
+
+export const STUDY_MINUTES = [5, 10, 15] as const;
+
+/** Cheat-sheet that ships on the challenge screen. */
+export const BASE_COMMANDS: [string, string][] = [
+  ["ls", "lihat isi folder"],
+  ["cd nama", "masuk folder"],
+  ["cat file", "baca file"],
+  ["unzip f", "buka arsip zip"],
+  ["strings f", "cari teks di berkas"],
+  ["base64 -d", "terjemahkan base64"],
+];
+
+export type Challenge = {
+  id: string;
+  index: string;
+  title: string;
+  meta: string;
+  footer: string;
+  headerMeta: string;
+  story: string;
+  terminal: TerminalLine[];
+};
+
+export const CHALLENGES: Challenge[] = [
+  {
+    id: "1",
+    index: "01",
+    title: "Arsip yang Terkunci Berlapis",
+    meta: "CTF zip bersarang, pemula, ls lalu unzip",
+    footer: "buka terminal, cari file, temukan flag",
+    headerMeta: "zip bersarang, pemula",
+    story:
+      "Sebuah arsip lama ditemukan di server latihan. Di dalamnya ada petunjuk menuju flag. Buka lapis demi lapis, jangan buru-buru.",
+    terminal: [
+      { kind: "text", text: "boot ok, snapshot bersih", tone: "dim" },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "ls" },
+      { kind: "text", text: "soal.zip  README.txt" },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "unzip soal.zip" },
+      { kind: "text", text: "Archive:  soal.zip" },
+      { kind: "text", text: "  inflating: lapis-1/petunjuk.txt" },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "cat lapis-1/petunjuk.txt" },
+      { kind: "text", text: "Masih ada satu lapis lagi. Cari arsip berikutnya." },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "" },
+    ],
+  },
+  {
+    id: "2",
+    index: "02",
+    title: "Catatan yang Teracak",
+    meta: "CTF log terenkode, pemula, base64 -d",
+    footer: "baca log, terjemahkan sandi, temukan baris janggal",
+    headerMeta: "log terenkode, pemula",
+    story:
+      "Sebuah log sesi latihan tertinggal di folder kerja. Isinya tampak acak, tapi sebenarnya hanya tersandi. Terjemahkan, lalu cari baris yang janggal.",
+    terminal: [
+      { kind: "text", text: "boot ok, snapshot bersih", tone: "dim" },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "ls" },
+      { kind: "text", text: "catatan.log  README.txt" },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "base64 -d catatan.log" },
+      { kind: "text", text: "10:42 masuk 10:43 buka folder" },
+      { kind: "text", text: "10:44 ambil arsip 10:45 baca petunjuk" },
+      { kind: "text", text: "10:46 selesai, lanjut lapis dua" },
+      { kind: "blank" },
+      { kind: "prompt", cmd: "" },
+    ],
+  },
+];
+
+export function getChallenge(id: string): Challenge | undefined {
+  return CHALLENGES.find((challenge) => challenge.id === id);
+}
+
+export type HelperTurn = {
+  speaker: string;
+  lines: string[];
+};
+
+export const HELPER_INTRO: HelperTurn[] = [
+  {
+    speaker: "kamu",
+    lines: ["flag yang aku coba: FLAG{arsip_berlapis}"],
+  },
+  {
+    speaker: "helper, petunjuk 1 dari 3",
+    lines: [
+      "Flag tidak diterima helper, jadi aku bantu dari deskripsi soal saja.",
+      "Soal ini zip bersarang. Kamu sudah menemukan lapis-1/petunjuk.txt?",
+    ],
+  },
+];
+
+export const HELPER_HINTS: HelperTurn[][] = [
+  [
+    {
+      speaker: "kamu",
+      lines: ["sudah. isinya: masih ada satu lapis lagi."],
+    },
+    {
+      speaker: "helper, petunjuk 2 dari 3",
+      lines: [
+        "Berarti di dalam lapis-1 masih ada arsip lain.",
+        "Masuk ke folder itu, lalu jalankan ls sekali lagi. Cari file yang bukan teks.",
+      ],
+    },
+  ],
+  [
+    {
+      speaker: "kamu",
+      lines: ["ada kedua.zip di dalamnya."],
+    },
+    {
+      speaker: "helper, petunjuk 3 dari 3",
+      lines: [
+        "Bagus. unzip kedua.zip, lalu baca petunjuk terakhir.",
+        "Flag-nya ada di baris kedua, formatnya FLAG{...}. Kirim dari panel flag.",
+      ],
+    },
+  ],
+];
+
+export const LOGIN_TERMINAL: TerminalLine[] = [
+  { kind: "text", text: ">_ cyberlearn", tone: "brand" },
+  { kind: "blank" },
+  { kind: "text", text: "Belajar cyber security" },
+  { kind: "text", text: "untuk pemula, pelan-pelan" },
+  { kind: "text", text: "lewat terminal asli." },
+  { kind: "blank" },
+  { kind: "text", text: "boot ok" },
+  { kind: "text", text: "soal hari ini siap dibuat" },
+  { kind: "text", text: "kategori: CTF" },
+  { kind: "text", text: "level: pemula sampai berpengalaman" },
+  { kind: "text", text: "waktu: 5, 10, atau 15 menit" },
+  { kind: "blank" },
+  { kind: "prompt", cmd: "mulai" },
+  { kind: "text", text: "memuat onboarding...", tone: "dim" },
+  { kind: "blank" },
+  { kind: "text", text: "Satu soal kecil hari ini", tone: "muted" },
+  { kind: "text", text: "lebih baik daripada", tone: "muted" },
+  { kind: "text", text: "menunggu sempurna.", tone: "muted" },
+];
+
+export const REGISTER_TERMINAL: TerminalLine[] = [
+  { kind: "text", text: ">_ cyberlearn", tone: "brand" },
+  { kind: "blank" },
+  { kind: "text", text: "setelah daftar" },
+  { kind: "blank" },
+  { kind: "text", text: "1. pilih level" },
+  { kind: "text", text: "   pemula / menengah / berpengalaman", tone: "dim" },
+  { kind: "text", text: "2. pilih kategori" },
+  { kind: "text", text: "   CTF aktif, web exploit segera hadir", tone: "dim" },
+  { kind: "text", text: "3. pilih waktu belajar" },
+  { kind: "text", text: "   5, 10, atau 15 menit", tone: "dim" },
+  { kind: "blank" },
+  { kind: "prompt", cmd: "siap" },
+  { kind: "text", text: "memuat soal harian...", tone: "dim" },
+];
