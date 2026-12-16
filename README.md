@@ -16,6 +16,7 @@ how it is put together.
 | [`docs/ui-design.md`](./docs/ui-design.md) | Design system extracted from Figma: tokens, type scale, components, screens, Tailwind mapping. |
 | `docs/CHALLENGE_SPEC.md` | The four builders, VM file layout, flag format, hint ladder. *(next)* |
 | `docs/BUILD_PLAN.md` | Hour-by-hour P0 order, acceptance checks, cut list, demo script. *(next)* |
+| [`docs/TODO.docx`](./docs/TODO.docx) | Working checklist: docs, open decisions, hour-1 v86 gate, backend, builders, frontend, demo. |
 
 ## Stack
 
