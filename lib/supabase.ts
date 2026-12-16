@@ -46,12 +46,15 @@ export async function profile() {
   return result.data;
 }
 
-export async function dailySet(signal: AbortSignal): Promise<Challenge[]> {
+export async function dailySet(
+  signal: AbortSignal,
+  after?: string,
+): Promise<{ challenges: Challenge[]; bonusRounds: number; day: string }> {
   for (let tries = 0; tries < 20; tries++) {
     signal.throwIfAborted();
     const { data, error } = await supabase().functions.invoke(
       "generate-challenges",
-      { body: {}, signal },
+      { body: { after }, signal },
     );
     if (error) throw error;
     if (data?.waiting) {
@@ -60,7 +63,7 @@ export async function dailySet(signal: AbortSignal): Promise<Challenge[]> {
     }
     if (!Array.isArray(data?.challenges) || !data.challenges.length)
       throw Error("Soal belum tersedia.");
-    return data.challenges;
+    return data;
   }
   throw Error("Waktu tunggu habis.");
 }

@@ -74,6 +74,7 @@ function Detail({
         setError("Flag belum tepat. Coba lagi.");
         return;
       }
+      if (!next) return location.replace("/soal");
       setDone(true);
     } catch {
       setError("Gagal memeriksa flag. Coba lagi.");
@@ -141,7 +142,7 @@ function Detail({
             <p>
               ✓ Flag benar! Kamu berhasil menyelesaikan soal {number}. {error}
             </p>
-            <TuiButton href="/soal">Kembali ke Daftar</TuiButton>
+
             {next && (
               <TuiButton href={"/soal/" + next.id}>Soal berikutnya</TuiButton>
             )}
