@@ -27,7 +27,7 @@ export function ScreenShell({
             <span aria-hidden="true" className="mr-1 font-normal text-accent/70">
               &gt;_
             </span>
-            cyberlearn
+            sibermula
           </span>
           <span className="truncate font-mono text-[14px] font-medium uppercase tracking-[0.02em] text-ink">
             {label}

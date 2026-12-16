@@ -35,8 +35,8 @@ export function LoginScreen() {
       if (busy) return;
       setBusy(true);
       try {
-        if (remember) sessionStorage.removeItem("cyberlearn:temporary");
-        else sessionStorage.setItem("cyberlearn:temporary", "1");
+        if (remember) sessionStorage.removeItem("sibermula:temporary");
+        else sessionStorage.setItem("sibermula:temporary", "1");
         const { error } = await supabase().auth.signInWithPassword({
           email: email.trim(),
           password,

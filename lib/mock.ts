@@ -38,8 +38,8 @@ export const BASE_COMMANDS: [string, string][] = [
 
 export function progressKey(id: string, userId?: string) {
   return id === "1"
-    ? "cyberlearn:zip:v1"
-    : `cyberlearn:practice:v1:${userId ?? "guest"}:${id}`;
+    ? "sibermula:zip:v1"
+    : `sibermula:practice:v1:${userId ?? "guest"}:${id}`;
 }
 
 export type Challenge = {
@@ -174,7 +174,7 @@ export const HELPER_HINTS: HelperTurn[][] = [
 ];
 
 export const LOGIN_TERMINAL: TerminalLine[] = [
-  { kind: "text", text: ">_ cyberlearn", tone: "brand" },
+  { kind: "text", text: ">_ sibermula", tone: "brand" },
   { kind: "blank" },
   { kind: "text", text: "Belajar cyber security" },
   { kind: "text", text: "untuk pemula, pelan-pelan" },
@@ -195,7 +195,7 @@ export const LOGIN_TERMINAL: TerminalLine[] = [
 ];
 
 export const REGISTER_TERMINAL: TerminalLine[] = [
-  { kind: "text", text: ">_ cyberlearn", tone: "brand" },
+  { kind: "text", text: ">_ sibermula", tone: "brand" },
   { kind: "blank" },
   { kind: "text", text: "setelah daftar" },
   { kind: "blank" },

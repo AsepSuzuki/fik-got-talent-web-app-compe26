@@ -1,4 +1,4 @@
-project_id = "cyberlearn"
+project_id = "sibermula"
 
 # The handlers verify the bearer token with Auth before accessing service_role.
 [functions.generate-challenges]
