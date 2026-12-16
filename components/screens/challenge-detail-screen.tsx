@@ -1,22 +1,22 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ScreenShell } from "@/components/tui/screen-shell";
-import { TerminalWindow } from "@/components/tui/terminal-window";
+import { LinuxTerminal } from "@/components/tui/linux-terminal";
 import { TuiButton } from "@/components/tui/tui-button";
 import { TuiInput } from "@/components/tui/tui-input";
 import { TuiPanel } from "@/components/tui/tui-panel";
 import { BASE_COMMANDS, type Challenge } from "@/lib/mock";
 
 export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
-  const router = useRouter();
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [flag, setFlag] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const number = challenge.index.replace(/^0+/, "");
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!flag.trim()) {
@@ -25,12 +25,35 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
     }
 
     setError(null);
-    router.push("/helper");
+    if (busy) return;
+    setBusy(true);
+    try {
+      const response = await fetch("/api/challenges/1/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answer: flag }),
+      });
+      if (!response.ok) throw Error();
+      if (!(await response.json()).correct) {
+        setError("Flag belum tepat. Coba lagi.");
+        return;
+      }
+      setDone(true);
+      try {
+        localStorage.setItem("cyberlearn:zip:v1", "solved");
+      } catch {
+        setError("Progres tidak dapat disimpan.");
+      }
+    } catch {
+      setError("Gagal memeriksa flag. Coba lagi.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <ScreenShell
-      label={`SOAL ${number} DARI 2`}
+      label={`SOAL ${number} DARI 1`}
       meta={challenge.headerMeta}
       status="TERMINAL v86 xterm.js"
       statusHint="flag dicek hash di server"
@@ -67,11 +90,7 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
           </TuiPanel>
         </div>
 
-        <TerminalWindow
-          lines={challenge.terminal}
-          animate
-          className="min-h-[484px] lg:h-[484px]"
-        />
+        <LinuxTerminal />
       </div>
 
       <TuiPanel
@@ -79,28 +98,44 @@ export function ChallengeDetailScreen({ challenge }: { challenge: Challenge }) {
         className="mt-6"
         bodyClassName="px-[23px] py-4"
       >
-        <form onSubmit={handleSubmit} className="flex flex-wrap items-start gap-4" noValidate>
-          <div className="min-w-[240px] flex-1">
-            <TuiInput
-              id="flag"
-              aria-label="Flag"
-              placeholder="FLAG{...}"
-              tone="flag"
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              value={flag}
-              onChange={(event) => setFlag(event.target.value)}
-              error={error ?? undefined}
-            />
+        {done ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-4 text-success"
+          >
+            <p>
+              ✓ Flag benar! Kamu berhasil menyelesaikan soal pertama. {error}
+            </p>
+            <TuiButton href="/soal">Kembali ke Daftar</TuiButton>
+            <TuiButton onClick={() => window.location.reload()}>
+              Ulangi Soal
+            </TuiButton>
           </div>
-          <TuiButton type="submit" className="w-[180px]">
-            Kirim flag
-          </TuiButton>
-          <TuiButton href="/helper" variant="secondary" className="w-[162px]">
-            Minta petunjuk
-          </TuiButton>
-        </form>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-wrap items-start gap-4"
+            noValidate
+          >
+            <div className="min-w-[240px] flex-1">
+              <TuiInput
+                id="flag"
+                aria-label="Flag"
+                placeholder="FLAG{...}"
+                tone="flag"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={flag}
+                onChange={(event) => setFlag(event.target.value)}
+                error={error ?? undefined}
+              />
+            </div>
+            <TuiButton type="submit" disabled={busy} className="w-[180px]">
+              {busy ? "Memeriksa…" : "Kirim flag"}
+            </TuiButton>
+          </form>
+        )}
       </TuiPanel>
     </ScreenShell>
   );

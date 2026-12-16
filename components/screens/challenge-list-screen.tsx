@@ -1,3 +1,6 @@
+"use client";
+import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { ChallengeCard } from "@/components/tui/challenge-card";
 import { ScreenHeading, ScreenShell } from "@/components/tui/screen-shell";
 import { TuiButton } from "@/components/tui/tui-button";
@@ -5,17 +8,30 @@ import { TuiPanel } from "@/components/tui/tui-panel";
 import { CHALLENGES } from "@/lib/mock";
 
 export function ChallengeListScreen() {
-  const solved = 0;
+  const solved = useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("pageshow", notify);
+      return () => window.removeEventListener("pageshow", notify);
+    },
+    () => {
+      try {
+        return Number(localStorage.getItem("cyberlearn:zip:v1") === "solved");
+      } catch {
+        return 0;
+      }
+    },
+    () => 0,
+  );
   const total = CHALLENGES.length;
 
   return (
     <ScreenShell
       label="SOAL HARI INI"
-      meta="Rabu, target 5 menit"
+      meta="target 3 menit"
       status="NORMAL soal harian"
       statusHint="[Enter] buka soal  [Tab] pindah kartu"
     >
-      <ScreenHeading subtitle="Pemula, CTF, 5 menit. Dua soal ringan, kerjakan satu per satu di terminal.">
+      <ScreenHeading subtitle="Pemula, CTF, 3 menit. Temukan flag di dalam arsip.">
         Soal hari ini untukmu
       </ScreenHeading>
 
@@ -30,7 +46,7 @@ export function ChallengeListScreen() {
             {solved} dari {total} soal selesai
           </p>
           <p className="mt-0.5 font-mono text-[12px] leading-[18px] text-dim">
-            soal dibuat sekali hari ini, refresh tidak membuat ulang
+            progres tersimpan di browser ini
           </p>
         </div>
       </TuiPanel>
@@ -38,19 +54,22 @@ export function ChallengeListScreen() {
       <ul className="mt-6 flex flex-col gap-6">
         {CHALLENGES.map((challenge) => (
           <li key={challenge.id}>
-            <ChallengeCard
-              index={challenge.index}
-              title={challenge.title}
-              meta={challenge.meta}
-              footer={challenge.footer}
-            />
+            <Link href={"/soal/" + challenge.id}>
+              <ChallengeCard
+                solved={!!solved}
+                index={challenge.index}
+                title={challenge.title}
+                meta={challenge.meta}
+                footer={challenge.footer}
+              />
+            </Link>
           </li>
         ))}
       </ul>
 
       <div className="mt-16 flex justify-end">
         <TuiButton href="/soal/1" className="w-[320px]">
-          Mulai soal 1
+          {solved ? "Ulangi soal 1" : "Mulai soal 1"}
         </TuiButton>
       </div>
     </ScreenShell>

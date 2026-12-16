@@ -44,7 +44,6 @@ export type Challenge = {
   footer: string;
   headerMeta: string;
   story: string;
-  terminal: TerminalLine[];
 };
 
 export const CHALLENGES: Challenge[] = [
@@ -57,44 +56,6 @@ export const CHALLENGES: Challenge[] = [
     headerMeta: "zip bersarang, pemula",
     story:
       "Sebuah arsip lama ditemukan di server latihan. Di dalamnya ada petunjuk menuju flag. Buka lapis demi lapis, jangan buru-buru.",
-    terminal: [
-      { kind: "text", text: "boot ok, snapshot bersih", tone: "dim" },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "ls" },
-      { kind: "text", text: "soal.zip  README.txt" },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "unzip soal.zip" },
-      { kind: "text", text: "Archive:  soal.zip" },
-      { kind: "text", text: "  inflating: lapis-1/petunjuk.txt" },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "cat lapis-1/petunjuk.txt" },
-      { kind: "text", text: "Masih ada satu lapis lagi. Cari arsip berikutnya." },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "" },
-    ],
-  },
-  {
-    id: "2",
-    index: "02",
-    title: "Catatan yang Teracak",
-    meta: "CTF log terenkode, pemula, base64 -d",
-    footer: "baca log, terjemahkan sandi, temukan baris janggal",
-    headerMeta: "log terenkode, pemula",
-    story:
-      "Sebuah log sesi latihan tertinggal di folder kerja. Isinya tampak acak, tapi sebenarnya hanya tersandi. Terjemahkan, lalu cari baris yang janggal.",
-    terminal: [
-      { kind: "text", text: "boot ok, snapshot bersih", tone: "dim" },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "ls" },
-      { kind: "text", text: "catatan.log  README.txt" },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "base64 -d catatan.log" },
-      { kind: "text", text: "10:42 masuk 10:43 buka folder" },
-      { kind: "text", text: "10:44 ambil arsip 10:45 baca petunjuk" },
-      { kind: "text", text: "10:46 selesai, lanjut lapis dua" },
-      { kind: "blank" },
-      { kind: "prompt", cmd: "" },
-    ],
   },
 ];
 
