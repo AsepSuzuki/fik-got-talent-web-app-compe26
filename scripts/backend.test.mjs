@@ -42,6 +42,12 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
     await db.exec(
       await Bun.file("supabase/migrations/20261217000200_bonus.sql").text(),
     );
+    await db.exec(
+      await Bun.file(
+        "supabase/migrations/20261217000300_helper_stats.sql",
+      ).text(),
+    );
+    await db.exec("grant usage on schema auth to authenticated");
     await db.exec(`insert into auth.users values ('${b}','{}');
       set role authenticated; set request.jwt.claim.sub='${a}';`);
     expect(await rows("select id from profiles")).toEqual([{ id: a }]);
@@ -71,10 +77,45 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
     expect((await claim(crypto.randomUUID())).rows).toHaveLength(2);
     const submit = `select record_attempt('${a}','${challenge.id}',true)`;
     await expect(rows(submit.replace(a, b))).rejects.toThrow();
+    const hint = async (level, user = a) =>
+      (
+        await rows(
+          `select claim_hint('${user}','${challenge.id}',${level},'format','Read the brief') as result`,
+        )
+      )[0].result;
+    expect(await hint(1)).toBeNull();
     await rows(submit.replace("true", "false"));
+    expect(await hint(1, b)).toBeNull();
+    expect(await hint(2)).toBeNull();
+    expect((await hint(1)).generate).toBe(true);
+    expect(await hint(1)).toEqual({
+      message: "Read the brief",
+      source: "fallback",
+    });
+    expect((await hint(2)).generate).toBe(true);
+    await db.exec(`reset role;
+      insert into hint_logs(user_id,user_challenge_id,help_level,response)
+        select '${a}','${challenge.id}',1,'earlier hint' from generate_series(1,10);
+      set role service_role;`);
+    expect((await hint(3)).generate).toBe(false);
+    expect(await hint(4)).toBeNull();
     await rows(submit);
     await rows(submit);
     await db.exec("set role authenticated");
+    await expect(hint(1)).rejects.toThrow();
+    const stats = async () =>
+      (await rows("select account_stats() as stats"))[0].stats;
+    await db.exec(
+      `begin; select study_tick('${challenge.id}'); select study_tick('${challenge.id}'); commit;`,
+    );
+    expect(await stats()).toMatchObject({
+      solved: 1,
+      streak: 1,
+      seconds: 15,
+      types: { nested_zip: 1 },
+    });
+    expect((await stats()).week).toHaveLength(7);
+    expect((await stats()).week.at(-1).solved).toBe(1);
     expect(await rows("select challenges_solved from activity_daily")).toEqual([
       { challenges_solved: 1 },
     ]);
@@ -123,6 +164,12 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
       expect((await play(anchor)).ready).toBe(true);
       anchor = result.rows.at(-1).id;
     }
+    await db.exec(`reset role;
+      insert into activity_daily(user_id,day,challenges_solved)
+        select '${a}',(now() at time zone 'Asia/Jakarta')::date-i,1 from unnest(array[1,2,4]) i;
+      set role authenticated;`);
+    expect((await stats()).streak).toBe(3);
+    await db.exec("set role service_role");
     const capped = await play(anchor);
     expect(capped.ready).toBe(true);
     expect(capped.bonusRounds).toBe(2);
@@ -130,6 +177,8 @@ test("migration, ownership, daily issuance and exactly-once solve", async () => 
     await db.exec("set role authenticated");
     await expect(play(anchor)).rejects.toThrow();
     await db.exec(`set request.jwt.claim.sub='${b}'`);
+    await rows(`select study_tick('${challenge.id}')`);
+    expect(await stats()).toMatchObject({ solved: 0, streak: 0, seconds: 0 });
     for (const table of [
       "attempts",
       "activity_daily",

@@ -36,54 +36,6 @@ export const BASE_COMMANDS: [string, string][] = [
   ["base64 -d", "terjemahkan base64"],
 ];
 
-export type HelperTurn = {
-  speaker: string;
-  lines: string[];
-};
-
-export const HELPER_INTRO: HelperTurn[] = [
-  {
-    speaker: "kamu",
-    lines: ["flag yang aku coba: FLAG{arsip_berlapis}"],
-  },
-  {
-    speaker: "helper, petunjuk 1 dari 3",
-    lines: [
-      "Flag tidak diterima helper, jadi aku bantu dari deskripsi soal saja.",
-      "Soal ini zip bersarang. Kamu sudah menemukan lapis-1/petunjuk.txt?",
-    ],
-  },
-];
-
-export const HELPER_HINTS: HelperTurn[][] = [
-  [
-    {
-      speaker: "kamu",
-      lines: ["sudah. isinya: masih ada satu lapis lagi."],
-    },
-    {
-      speaker: "helper, petunjuk 2 dari 3",
-      lines: [
-        "Berarti di dalam lapis-1 masih ada arsip lain.",
-        "Masuk ke folder itu, lalu jalankan ls sekali lagi. Cari file yang bukan teks.",
-      ],
-    },
-  ],
-  [
-    {
-      speaker: "kamu",
-      lines: ["ada kedua.zip di dalamnya."],
-    },
-    {
-      speaker: "helper, petunjuk 3 dari 3",
-      lines: [
-        "Bagus. unzip kedua.zip, lalu baca petunjuk terakhir.",
-        "Flag-nya ada di baris kedua, formatnya FLAG{...}. Kirim dari panel flag.",
-      ],
-    },
-  ],
-];
-
 export const LOGIN_TERMINAL: TerminalLine[] = [
   { kind: "text", text: ">_ sibermula", tone: "brand" },
   { kind: "blank" },

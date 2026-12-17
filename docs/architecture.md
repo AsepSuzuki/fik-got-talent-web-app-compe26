@@ -17,7 +17,7 @@ Stack, boundaries, and the parts that are still guesses. Read `prd.md` first.
 ```
 ┌──────────────────────────── browser ────────────────────────────┐
 │  Next.js client (TUI)                                            │
-│   ├─ onboarding / challenge list / submit / helper chat          │
+│   ├─ onboarding / challenge list / submit / guided hints          │
 │   ├─ xterm.js  ── stdin/stdout ──▶  v86 (WASM x86, 32-bit)        │
 │   │                                   └─ boot from snapshot,      │
 │   │                                      challenge files attached │
@@ -98,7 +98,7 @@ The daily_set transaction reserves a user/day before inference. Concurrent
 requests receive HTTP 202 and poll. After 15 seconds a stale reservation
 can only be completed using fallback. A single commit writes the entire set
 and its secrets. Existing ZIP rows keep their original IDs and scores.
-Hints are served by a client-side mock and never included in NVIDIA requests.
+The helper runs separately from daily generation.
 
 
 All three require a valid user JWT. All three are the only place the service role key
@@ -135,15 +135,17 @@ Trim the answer, compute HMAC-SHA256 with the server pepper, constant-time compa
 `challenge_secrets.flag_hash`, write `attempts`, and on success set `user_challenges.status`
 = `solved`. Never returns the flag, never calls the LLM.
 
-### Future `ai-helper` (separate provider, currently mocked)
+### `ai-helper`
 
-```
-POST { challenge_id, answer?, help_level: 1|2|3 } → 200 { message }
-```
+`POST { challenge_id, reason, level: 1|2|3 } → 200 { message, source }`
 
-Context sent to NIM: challenge title/story, type, the user's submitted answer, the hint
-level. **The flag, the flag hash, and the builder's file contents are never included.**
-Response is logged to `hint_logs`. Rate-limited per user per day.
+The client classifies a rejected answer locally. Only a fixed reason category,
+the challenge type and difficulty, the requested level and a written teaching cue
+reach the model. The service verifies ownership and a failed attempt. The
+`claim_hint` transaction locks the learner profile, enforces progression and
+stores a fallback before inference. Duplicate requests reuse the saved response.
+The provider has five seconds to answer and at most 12 new levels per user
+per Jakarta day are eligible for inference.
 
 ## 6. AI integration (NVIDIA NIM)
 

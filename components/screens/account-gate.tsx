@@ -7,9 +7,11 @@ import { TuiButton } from "@/components/tui/tui-button";
 export function AccountGate({
   children,
   onboarding = false,
+  skipDaily = false,
 }: {
   children: (items: Challenge[], bonusRounds: number, day: string) => ReactNode;
   onboarding?: boolean;
+  skipDaily?: boolean;
 }) {
   const [state, setState] = useState<"loading" | "error" | "ready">("loading");
   const [set, setDaily] = useState<Awaited<ReturnType<typeof dailySet>>>();
@@ -25,7 +27,7 @@ export function AccountGate({
       if (!onboarding && !user.onboarded_at)
         return window.location.replace("/onboarding");
 
-      if (!onboarding) {
+      if (!onboarding && !skipDaily) {
         setLoading("Menyiapkan tantangan hari ini…");
         const item = await dailySet(controller.signal);
         if (!live) return;
@@ -50,7 +52,7 @@ export function AccountGate({
       controller.abort();
       data.subscription.unsubscribe();
     };
-  }, [onboarding]);
+  }, [onboarding, skipDaily]);
   if (!connected)
     return <p className="p-12">Konfigurasi Supabase diperlukan.</p>;
   if (state === "ready")

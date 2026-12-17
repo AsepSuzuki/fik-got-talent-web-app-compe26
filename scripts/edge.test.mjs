@@ -48,12 +48,37 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
         rows: issued ? [issued] : [],
       });
     }
+    if (pathname === "/rest/v1/rpc/claim_hint") {
+      const payload = await req.json();
+      return Response.json({
+        id: 1,
+        generate: true,
+        source: "fallback",
+        message: payload.p_fallback,
+      });
+    }
+    if (pathname === "/rest/v1/hint_logs")
+      return new Response(null, { status: 204 });
+    if (pathname === "/v1/chat/completions") {
+      recorded = await req.json();
+      return Response.json({
+        choices: [{ message: { content: env.EXAMPLE } }],
+      });
+    }
     if (pathname === "/rest/v1/user_challenges") {
       const owned =
         searchParams.get("user_id") === "eq." + user &&
         searchParams.get("id") === "eq." + id;
       return Response.json(
-        owned ? [{ challenge_secrets: { flag_hash: issued.hash } }] : [],
+        owned
+          ? [
+              {
+                type: "nested_zip",
+                difficulty: "beginner",
+                challenge_secrets: { flag_hash: issued.hash },
+              },
+            ]
+          : [],
       );
     }
     if (pathname === "/rest/v1/rpc/record_attempt") {
@@ -107,6 +132,25 @@ test("Edge handlers authenticate, deliver a stable ZIP and grade the owner's fla
       p_challenge: id,
       p_correct: true,
     });
+    await import("../supabase/functions/ai-helper/index.ts");
+    const request = { challenge_id: id, level: 1, reason: "format" };
+    expect((await invoke(request, "invalid")).status).toBe(401);
+    expect((await invoke({ ...request, answer })).status).toBe(400);
+    expect(
+      (await invoke({ ...request, challenge_id: crypto.randomUUID() })).status,
+    ).toBe(404);
+    expect((await (await invoke(request)).json()).source).toBe("fallback");
+    env.NVIDIA_API_KEY = "test";
+    env.EXAMPLE =
+      "Baca README.txt untuk mengetahui arsip mana yang perlu dibuka.";
+    expect(await (await invoke(request)).json()).toEqual({
+      source: "ai",
+      message: env.EXAMPLE,
+    });
+    for (const secret of [answer, issued.seed, issued.hash, id, user])
+      expect(JSON.stringify(recorded)).not.toContain(secret);
+    env.EXAMPLE = answer;
+    expect((await (await invoke(request)).json()).source).toBe("fallback");
   } finally {
     globalThis.fetch = original;
     delete globalThis.Deno;

@@ -1,5 +1,7 @@
 "use client";
 import { supabase } from "@/lib/supabase";
+import { HintPanel, classifyAttempt } from "./helper-screen";
+import { useStudyTime } from "@/lib/use-study-time";
 import { AccountGate } from "./account-gate";
 
 import { useState } from "react";
@@ -9,20 +11,14 @@ import { TuiButton } from "@/components/tui/tui-button";
 import { TuiInput } from "@/components/tui/tui-input";
 import { TuiPanel } from "@/components/tui/tui-panel";
 
-import {
-  commands,
-  mockHelper,
-  labels,
-  levels,
-  type Challenge,
-} from "@/lib/challenges";
+import { commands, labels, levels, type Challenge } from "@/lib/challenges";
 export function ChallengeDetailScreen({ id }: { id: string }) {
   return (
     <AccountGate>
       {(items) => {
         const challenge = items.find((x) => x.id === id);
         return challenge ? (
-          <Detail challenge={challenge} items={items} />
+          <Detail key={id} challenge={challenge} items={items} />
         ) : (
           <div className="p-12">
             Soal tidak tersedia hari ini.{" "}
@@ -40,8 +36,7 @@ function Detail({
   challenge: Challenge;
   items: Challenge[];
 }) {
-  const [hint, setHint] = useState(-1);
-  const hints = mockHelper.hints(challenge.type);
+  const [reason, setReason] = useState<ReturnType<typeof classifyAttempt>>();
   const next = items.find(
     (x) => x.id !== challenge.id && x.status === "pending",
   );
@@ -50,6 +45,7 @@ function Detail({
   const [flag, setFlag] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  useStudyTime(challenge.id, done);
   const number = challenge.idx + 1;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -70,8 +66,8 @@ function Detail({
       });
       if (error) throw error;
       if (!data.correct) {
-        setHint((n) => Math.max(n, 0));
-        setError("Flag belum tepat. Coba lagi.");
+        setReason(classifyAttempt(flag));
+        setError("Flag belum tepat. Lihat petunjuk di bawah.");
         return;
       }
       if (!next) return location.replace("/soal");
@@ -85,6 +81,7 @@ function Detail({
 
   return (
     <ScreenShell
+      navigation
       label=""
       meta={labels[challenge.type] + " · " + levels[challenge.difficulty]}
       status="TERMINAL v86 xterm.js"
@@ -175,22 +172,8 @@ function Detail({
             </TuiButton>
           </form>
         )}
-        {!done && hint >= 0 && (
-          <div className="mt-4 text-muted" aria-live="polite">
-            {hints.slice(0, hint).map((h) => (
-              <p key={h}>{h}</p>
-            ))}
-            {hint < 3 && (
-              <TuiButton
-                variant="secondary"
-                onClick={() => setHint((n) => n + 1)}
-              >
-                Petunjuk latihan {hint + 1}/3
-              </TuiButton>
-            )}
-          </div>
-        )}
       </TuiPanel>
+      {!done && <HintPanel challenge={challenge} reason={reason} />}
     </ScreenShell>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { dailySet, supabase } from "@/lib/supabase";
+import { dailySet } from "@/lib/supabase";
 import { AccountGate } from "./account-gate";
 import Link from "next/link";
 import { ChallengeCard } from "@/components/tui/challenge-card";
@@ -26,6 +26,7 @@ export function ChallengeListScreen() {
           );
         return (
           <ScreenShell
+            navigation
             label=""
             meta="CTF · terminal Linux"
             status="NORMAL soal harian"
@@ -60,16 +61,7 @@ export function ChallengeListScreen() {
                 </li>
               ))}
             </ul>
-            <div className="mt-10 flex justify-end gap-4">
-              <TuiButton
-                variant="secondary"
-                onClick={async () => {
-                  await supabase().auth.signOut({ scope: "local" });
-                  location.replace("/login");
-                }}
-              >
-                Keluar
-              </TuiButton>
+            <div className="mt-10 flex justify-end">
               <TuiButton href={"/soal/" + next.id}>
                 {"Mulai soal " + (next.idx + 1)}
               </TuiButton>
@@ -119,6 +111,7 @@ function Congratulations({
   }
   return (
     <ScreenShell
+      navigation
       label=""
       meta="Tantangan harian"
       status="SEMUA SOAL SELESAI"

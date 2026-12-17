@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.submit-flag]
 verify_jwt = false
+
+[functions.ai-helper]
+verify_jwt = false

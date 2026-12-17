@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { BrandIcon } from "./brand-icon";
@@ -10,6 +11,7 @@ type ScreenShellProps = {
   statusHint: string;
   children: ReactNode;
   mainClassName?: string;
+  navigation?: boolean;
 };
 
 export function ScreenShell({
@@ -19,12 +21,13 @@ export function ScreenShell({
   statusHint,
   children,
   mainClassName,
+  navigation,
 }: ScreenShellProps) {
   return (
     <div className="min-h-dvh bg-canvas">
       <div className="mx-auto flex min-h-dvh w-full max-w-[1280px] flex-col">
         <header className="flex h-14 shrink-0 items-center bg-chip px-7">
-          <span className="flex w-[232px] shrink-0 items-center gap-2 font-mono text-[18px] font-bold text-accent">
+          <span className="flex md:w-[232px] shrink-0 items-center gap-2 font-mono text-[18px] font-bold text-accent">
             <BrandIcon size={28} className="shrink-0" />
             sibermula
           </span>
@@ -34,6 +37,19 @@ export function ScreenShell({
           <span className="ml-auto truncate pl-6 text-right font-mono text-[12px] text-muted">
             {meta}
           </span>
+          {navigation && (
+            <nav
+              aria-label="Navigasi belajar"
+              className="ml-4 flex shrink-0 gap-4 text-sm text-accent"
+            >
+              <Link className="hover:underline" href="/soal">
+                Soal
+              </Link>
+              <Link className="hover:underline" href="/akun">
+                Akun
+              </Link>
+            </nav>
+          )}
         </header>
 
         <main

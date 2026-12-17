@@ -250,7 +250,7 @@ create index hints_by_user_day    on public.hint_logs (user_id, created_at desc)
 |---|---|---|
 | `challenge_secrets` = flag hash only | `seed` + `flag_hash` | A hash alone can't rebuild the same challenge on a repeat load. The seed makes it reproducible without storing plaintext. |
 | `plan` (jsonb) | kept, plus builders seeded from `seed` | The plan says *what* to build; the seed makes *how* it's built deterministic. |
-| `activity_daily` P2 | schema included, unused | Costs nothing now, avoids a migration later if there's time. |
+| `activity_daily` P2 | used by /akun | Solves are recorded once. Study time uses 15-second intervals deduplicated by last_slot. |
 
 ## 10. Open questions
 

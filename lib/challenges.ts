@@ -21,37 +21,6 @@ export const levels = {
   intermediate: "Menengah",
   experienced: "Berpengalaman",
 };
-export interface HelperProvider {
-  hints(type: Kind): [string, string, string];
-}
-export const mockHelper: HelperProvider = {
-  hints(type) {
-    const hints: Record<Kind, [string, string, string]> = {
-      nested_zip: [
-        "Baca README.txt.",
-        "Gunakan unzip pada arsip pertama.",
-        "Masuk ke folder hasil ekstraksi dan periksa apakah ada arsip lagi.",
-      ],
-      encoded_log: [
-        "Cari kode kasus di README.txt.",
-        "Pilih kolom kedua dari baris yang sesuai.",
-        "Ikuti urutan dekode. Gunakan xxd -r -p untuk hex.",
-      ],
-      binary_strings: [
-        "Cari berkas .bin.",
-        "Gunakan strings untuk menampilkan teks.",
-        "Saring keluaran dengan grep FLAG.",
-      ],
-      osint_doc: [
-        "Mulai dari brief.txt.",
-        "Cari nama berkas di folder records.",
-        "Cocokkan tanggal sebelum membuka rujukan selanjutnya.",
-      ],
-    };
-    return hints[type];
-  },
-};
-
 export const commands: Record<Kind, [string, string][]> = {
   nested_zip: [
     ["unzip f", "buka arsip ZIP"],
