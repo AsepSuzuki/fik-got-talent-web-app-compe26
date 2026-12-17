@@ -65,7 +65,7 @@ function Preferences() {
 
   return (
     <ScreenShell
-      label="ONBOARDING"
+      label=""
       meta="langkah 1 dari 3"
       status="INSERT onboarding"
       statusHint="[Enter] lanjut  [Tab] pindah pilihan"

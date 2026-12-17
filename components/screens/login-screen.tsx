@@ -55,7 +55,7 @@ export function LoginScreen() {
 
   return (
     <ScreenShell
-      label="MASUK"
+      label=""
       meta="belajar cyber security 5 menit sehari"
       status="INSERT login"
       statusHint="[Enter] masuk  [Tab] pindah kolom"

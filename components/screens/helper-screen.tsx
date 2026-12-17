@@ -25,7 +25,7 @@ export function HelperScreen() {
 
   return (
     <ScreenShell
-      label="AI HELPER"
+      label=""
       meta="petunjuk bertahap, tanpa flag"
       status="AI HELPER"
       statusHint="[Enter] petunjuk berikutnya  [Tab] pindah panel"

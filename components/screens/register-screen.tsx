@@ -75,7 +75,7 @@ export function RegisterScreen() {
 
   return (
     <ScreenShell
-      label="DAFTAR"
+      label=""
       meta="akun baru, soal pertama hari ini"
       status="INSERT daftar"
       statusHint="[Enter] daftar  [Tab] pindah kolom"

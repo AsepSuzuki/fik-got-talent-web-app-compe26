@@ -119,7 +119,7 @@ function Congratulations({
   }
   return (
     <ScreenShell
-      label="SELESAI"
+      label=""
       meta="Tantangan harian"
       status="SEMUA SOAL SELESAI"
       statusHint="Soal baru setiap pukul 00.00 WIB"
