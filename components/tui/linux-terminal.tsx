@@ -1,6 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Challenge } from "@/lib/challenges";
+import {
+  appendRollingBuffer,
+  findFlag,
+  type Challenge,
+} from "@/lib/challenges";
 import type { V86 } from "v86";
 import "@xterm/xterm/css/xterm.css";
 
@@ -19,11 +23,23 @@ function loadRuntime() {
   }));
 }
 
-export function LinuxTerminal({ challenge }: { challenge: Challenge }) {
+export function LinuxTerminal({
+  challenge,
+  onFlagDetected,
+}: {
+  challenge: Challenge;
+  /** Called with the detected flag, or null when a fresh boot starts. */
+  onFlagDetected?: (flag: string | null) => void;
+}) {
   const root = useRef<HTMLDivElement>(null);
+  const flagBuffer = useRef("");
+  const lastFlag = useRef<string | null>(null);
   const [attempt, restart] = useState(0);
   const [status, setStatus] = useState("Memuat Linux…");
   useEffect(() => {
+    flagBuffer.current = "";
+    lastFlag.current = null;
+    onFlagDetected?.(null);
     const host = root.current!;
     const controller = new AbortController();
     const { signal } = controller;
@@ -111,6 +127,15 @@ export function LinuxTerminal({ challenge }: { challenge: Challenge }) {
         ready = false;
       machine.add_listener("serial0-output-byte", (byte) => {
         if (signal.aborted) return;
+        flagBuffer.current = appendRollingBuffer(
+          flagBuffer.current,
+          String.fromCharCode(byte),
+        );
+        const found = findFlag(flagBuffer.current);
+        if (found && found !== lastFlag.current) {
+          lastFlag.current = found;
+          onFlagDetected?.(found);
+        }
         if (ready) {
           term.write(Uint8Array.of(byte));
           return;
@@ -133,7 +158,7 @@ export function LinuxTerminal({ challenge }: { challenge: Challenge }) {
     }
     boot().catch(fail);
     return stop;
-  }, [attempt, challenge.id, challenge.files, challenge.type]);
+  }, [attempt, challenge.id, challenge.files, challenge.type, onFlagDetected]);
   return (
     <section className="flex h-[484px] flex-col overflow-hidden rounded-tui border border-accent bg-[#111618]">
       <div className="flex h-[38px] items-center gap-3 border-b border-line bg-surface px-4 font-mono text-[13px] text-muted">
