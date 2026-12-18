@@ -85,13 +85,14 @@ function Detail({
       label=""
       meta={labels[challenge.type] + " · " + levels[challenge.difficulty]}
       status="TERMINAL v86 xterm.js"
-      statusHint="flag dicek hash di server"
+      statusHint="seret judul panel untuk memindah · flag dicek hash di server"
     >
       <div className="grid gap-6 lg:grid-cols-[420px_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <TuiPanel
             title="CERITA SOAL"
             active
+            draggable
             className="h-[250px]"
             bodyClassName="overflow-y-auto tui-scroll"
           >
@@ -105,6 +106,7 @@ function Detail({
 
           <TuiPanel
             title="PERINTAH DASAR"
+            draggable
             className="h-[210px]"
             bodyClassName="px-[23px] py-[19px]"
           >
