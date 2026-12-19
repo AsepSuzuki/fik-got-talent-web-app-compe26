@@ -8,6 +8,7 @@ import { ScreenHeading, ScreenShell } from "@/components/tui/screen-shell";
 import { TuiButton } from "@/components/tui/tui-button";
 import { TuiPanel } from "@/components/tui/tui-panel";
 import { AccountGate } from "./account-gate";
+import { TypewriterText } from "@/components/tui/typewriter-text";
 
 type Reason = keyof typeof feedback;
 type Hint = { message: string; source: "ai" | "fallback" };
@@ -111,7 +112,9 @@ export function HintPanel({
               {hint.source === "ai" ? cue(challenge.type, i + 1) : hint.message}
             </p>
             {hint.source === "ai" && (
-              <p className="mt-1 text-muted">{hint.message}</p>
+              <p className="mt-1 text-muted">
+                <TypewriterText key={hint.message} text={hint.message} />
+              </p>
             )}
           </div>
         ))}

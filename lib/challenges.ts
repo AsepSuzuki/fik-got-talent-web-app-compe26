@@ -16,6 +16,25 @@ export type Challenge = {
   difficulty: "beginner" | "intermediate" | "experienced";
   files: { path: string; content: string; encoding: "base64" }[];
 };
+/** Flag format produced server-side: FLAG{<20 lowercase hex chars>}. */
+export const FLAG_PATTERN = /FLAG\{[a-f0-9]{20}\}/;
+
+/** Returns the last complete flag in `text`, or null (decoys never match). */
+export function findFlag(text: string): string | null {
+  const matches = [...text.matchAll(new RegExp(FLAG_PATTERN.source, "g"))];
+  return matches.length ? matches[matches.length - 1][0] : null;
+}
+
+/** Appends `chunk` to a rolling buffer capped at `max` characters. */
+export function appendRollingBuffer(
+  buffer: string,
+  chunk: string,
+  max = 4096,
+): string {
+  const next = buffer + chunk;
+  return next.length > max ? next.slice(-max) : next;
+}
+
 export const levels = {
   beginner: "Pemula",
   intermediate: "Menengah",

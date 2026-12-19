@@ -4,7 +4,8 @@ import { HintPanel, classifyAttempt } from "./helper-screen";
 import { useStudyTime } from "@/lib/use-study-time";
 import { AccountGate } from "./account-gate";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { copyTextToClipboard } from "@/lib/copy-text";
 import { ScreenShell } from "@/components/tui/screen-shell";
 import { LinuxTerminal } from "@/components/tui/linux-terminal";
 import { TuiButton } from "@/components/tui/tui-button";
@@ -44,6 +45,32 @@ function Detail({
   const [busy, setBusy] = useState(false);
   const [flag, setFlag] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [detectedFlag, setDetectedFlag] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const copiedTimer = useRef<number | undefined>(undefined);
+
+  const handleFlagDetected = useCallback((found: string | null) => {
+    setDetectedFlag(found);
+    if (!found) setCopied(false);
+  }, []);
+
+  async function copyDetectedFlag() {
+    if (!detectedFlag) return;
+    const ok = await copyTextToClipboard(detectedFlag);
+    if (!ok) {
+      setCopyError(
+        "Gagal menyalin otomatis — blok teks flag di terminal lalu tekan Ctrl+C (Cmd+C di macOS).",
+      );
+      setCopied(false);
+      return;
+    }
+    setCopyError(null);
+    setCopied(true);
+    window.clearTimeout(copiedTimer.current);
+    copiedTimer.current = window.setTimeout(() => setCopied(false), 2500);
+    document.getElementById("flag")?.focus();
+  }
 
   useStudyTime(challenge.id, done);
   const number = challenge.idx + 1;
@@ -85,13 +112,14 @@ function Detail({
       label=""
       meta={labels[challenge.type] + " · " + levels[challenge.difficulty]}
       status="TERMINAL v86 xterm.js"
-      statusHint="flag dicek hash di server"
+      statusHint="seret judul panel untuk memindah · flag dicek hash di server"
     >
       <div className="grid gap-6 lg:grid-cols-[420px_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <TuiPanel
             title="CERITA SOAL"
             active
+            draggable
             className="h-[250px]"
             bodyClassName="overflow-y-auto tui-scroll"
           >
@@ -105,6 +133,7 @@ function Detail({
 
           <TuiPanel
             title="PERINTAH DASAR"
+            draggable
             className="h-[210px]"
             bodyClassName="px-[23px] py-[19px]"
           >
@@ -112,6 +141,7 @@ function Detail({
               {[
                 ["ls", "lihat berkas"],
                 ["cat file", "baca dokumen"],
+                ["Ctrl+C", "salin teks terpilih di terminal"],
                 ...commands[challenge.type],
               ].map(([command, description]) => (
                 <div key={command} className="contents">
@@ -123,7 +153,10 @@ function Detail({
           </TuiPanel>
         </div>
 
-        <LinuxTerminal challenge={challenge} />
+        <LinuxTerminal
+          challenge={challenge}
+          onFlagDetected={handleFlagDetected}
+        />
       </div>
 
       <TuiPanel
@@ -166,6 +199,27 @@ function Detail({
                 onChange={(event) => setFlag(event.target.value)}
                 error={error ?? undefined}
               />
+              {detectedFlag && (
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <TuiButton
+                    type="button"
+                    variant="secondary"
+                    onClick={copyDetectedFlag}
+                  >
+                    Salin flag
+                  </TuiButton>
+                  {copied && (
+                    <p role="status" className="text-sm text-success">
+                      [OK] Flag tersalin — tempel di kolom flag (Ctrl+V)
+                    </p>
+                  )}
+                  {copyError && (
+                    <p role="alert" className="text-sm text-danger">
+                      {copyError}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <TuiButton type="submit" disabled={busy} className="w-[180px]">
               {busy ? "Memeriksa…" : "Kirim flag"}
